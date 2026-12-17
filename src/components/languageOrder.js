@@ -10,14 +10,14 @@ export function setupLanguages(primary, cultures, saved, onChange) {
         ['eng', 'English']
     ]);
     if (onChange) {
-        choices.set('original', es ? 'Original (etiquetado)' : 'Original (labelled)');
+        choices.set('OriginalLanguage', globalize.translate('OriginalLanguage'));
         choices.set('default', es ? 'Pista predeterminada del archivo' : 'File default');
     }
     for (const culture of cultures) {
         const code = culture.ThreeLetterISOLanguageName;
         if (code && !choices.has(code) && culture.Name !== 'es-419') choices.set(code, culture.DisplayName);
     }
-    const values = (saved || '').split(',');
+    const values = (saved || '').split(',').map(code => code === 'original' ? 'OriginalLanguage' : code);
     for (const value of values) {
         if (value && !choices.has(value)) choices.set(value, value);
     }

@@ -53,7 +53,7 @@ const isSpanish = () => (globalize.getCurrentLocale() || '').toLowerCase().start
  * Mi lista, search and the profile square with its menu. See-through over artwork, solid once the page scrolls.
  */
 const NetfluisHeader: FC<{ isPublic: boolean }> = ({ isPublic }) => {
-    const { user } = useApi();
+    const { api, user } = useApi();
     const { data: isQuickConnectEnabled } = useQuickConnectEnabled();
     const { links, current } = useNetfluisNav();
     const [ solid, setSolid ] = useState(false);
@@ -133,6 +133,9 @@ const NetfluisHeader: FC<{ isPublic: boolean }> = ({ isPublic }) => {
         && pluginManager.ofType(PluginType.SyncPlay).length > 0;
     const collections = links.find(link => link.key === 'collections');
     const initial = Array.from(user?.Name || '?')[0]?.toUpperCase();
+    const picture = api && user?.Id && user.PrimaryImageTag ?
+        `${api.basePath}/Users/${user.Id}/Images/Primary?tag=${user.PrimaryImageTag}&width=72&quality=90` :
+        null;
 
     return (
         <header className={'nfHd' + (solid ? ' on' : '')}>
@@ -167,7 +170,7 @@ const NetfluisHeader: FC<{ isPublic: boolean }> = ({ isPublic }) => {
                         aria-expanded={open}
                         aria-label={globalize.translate('NetfluisProfileOf', user.Name || '')}
                     >
-                        <span className='me'>{initial}</span>
+                        <span className='me'>{picture ? <img src={picture} alt='' /> : initial}</span>
                     </button>
                 </>
             )}

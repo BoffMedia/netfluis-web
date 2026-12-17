@@ -6,6 +6,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 
 import AppBody from 'components/AppBody';
 import CustomCss from 'components/CustomCss';
+import layoutManager from 'components/layoutManager';
 import OffsetAppBar from 'components/OffsetAppBar';
 import { PUBLIC_PATHS } from 'components/router/appRouter';
 import ThemeCss from 'components/ThemeCss';
@@ -18,6 +19,9 @@ import { LibraryProvider } from './features/libraries/hooks/useLibrary';
 import { isLibraryPath } from './features/libraries/utils/path';
 
 import './AppOverrides.scss';
+
+/** Libraries drawn as the Netfluis design boards, which bring their own filters. */
+const NETFLUIS_PATHS = [ '/tv', '/movies', '/boxsets' ];
 
 export const Component = () => {
     const { user } = useApi();
@@ -43,7 +47,7 @@ export const Component = () => {
                         {location.pathname !== '/video' && (
                             <NetfluisHeader isPublic={PUBLIC_PATHS.includes(location.pathname)} />
                         )}
-                        {isLibraryPath(location.pathname) && <LibraryToolbar />}
+                        {isLibraryPath(location.pathname) && (layoutManager.tv || !NETFLUIS_PATHS.includes(location.pathname)) && <LibraryToolbar />}
                     </OffsetAppBar>
 
                     {isTabBarVisible && <NetfluisTabBar />}

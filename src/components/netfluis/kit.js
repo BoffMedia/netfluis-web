@@ -38,7 +38,8 @@ export const PATHS = {
     images: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
     subtitles: 'M3 5h18v14H3zM7 14.5h5M15 14.5h2',
     refresh: 'M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5',
-    trash: 'M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13'
+    trash: 'M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13',
+    filters: 'M4 6h16M7 12h10M10 18h4'
 };
 const FILLED = new Set([ 'play', 'pause', 'more' ]);
 
@@ -396,7 +397,7 @@ export function createHover(root, client) {
 export function card(client, hover, item, kind, index, options = {}) {
     if (kind === 'genre') {
         const tile = el('a', 'c g');
-        tile.href = appRouter.getRouteUrl(item, { serverId: client.serverId() });
+        tile.href = '#/genre?id=' + item.Id + '&name=' + encodeURIComponent(item.Name);
         tile.appendChild(el('b', '', item.Name));
         tile.appendChild(img(item.art ? poster(client, item.art, 200) : null));
         return tile;

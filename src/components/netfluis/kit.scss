@@ -45,3 +45,8 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 5;
 }
+
+// Board screens mounted by React routes also start behind the see-through top bar.
+.nfScreenHost {
+    margin-top: calc(-1 * var(--nf-appbar-height, 76px));
+}

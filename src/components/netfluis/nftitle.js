@@ -1,6 +1,7 @@
 import { playbackManager } from 'components/playback/playbackmanager';
 import { appRouter } from 'components/router/appRouter';
 
+import { renderCollection } from './nflibrary';
 import {
     backdrop, bar, button, clear, createHover, duration, el, fillRow, footer, icon, iconButton, img, isSpanish, logo,
     openOptions, progress, rating, seriesStart, setFavourite, setPlayed, t, toast
@@ -580,7 +581,7 @@ async function renderPerson(root, client, item, hover) {
 
 /** Types the boards cover. */
 export function hasTitlePage(item) {
-    return item.Type === 'Movie' || item.Type === 'Series' || item.Type === 'Person';
+    return item.Type === 'Movie' || item.Type === 'Series' || item.Type === 'Person' || item.Type === 'BoxSet';
 }
 
 /**
@@ -588,7 +589,8 @@ export function hasTitlePage(item) {
  * Returns a teardown function.
  */
 export function renderTitle(container, client, item, reload) {
-    const kind = item.Type === 'Person' ? 'person' : 'title';
+    const kinds = { Person: 'person', BoxSet: 'lib' };
+    const kind = kinds[item.Type] || 'title';
     const root = el('div', 'nfB f-' + kind + ' nfTitle');
     const hover = createHover(root, client);
     clear(container);
@@ -597,6 +599,9 @@ export function renderTitle(container, client, item, reload) {
     let work;
     if (item.Type === 'Movie') {
         renderMovie(root, client, item, hover, reload);
+        work = Promise.resolve();
+    } else if (item.Type === 'BoxSet') {
+        renderCollection(root, client, item, hover);
         work = Promise.resolve();
     } else if (item.Type === 'Series') {
         work = renderSeries(root, client, item, hover, reload);

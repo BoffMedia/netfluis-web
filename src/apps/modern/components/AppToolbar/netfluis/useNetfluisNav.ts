@@ -31,7 +31,7 @@ const viewUrl = (view: BaseItemDto) => toPath(appRouter.getRouteUrl(view, { cont
 
 /** Anime titles carry the "anime" tag (the library has no Anime folder or genre). */
 export const ANIME_TAG = 'anime';
-export const ANIME_PATH = '/list?type=Series,Movie&tag=' + ANIME_TAG;
+export const ANIME_PATH = '/anime';
 
 /** Whether any title carries the anime tag, so the Anime link only shows when it leads somewhere. */
 const useHasAnimeTag = (enabled: boolean) => {
@@ -83,7 +83,7 @@ export const useNetfluisNav = () => {
             list.push({ key: 'anime', label: 'Anime', to: ANIME_PATH });
         }
         if (collections) list.push({ key: 'collections', label: globalize.translate('Collections'), to: viewUrl(collections) });
-        list.push({ key: 'mylist', label: globalize.translate('NetfluisMyList'), to: '/home?tab=1' });
+        list.push({ key: 'mylist', label: globalize.translate('NetfluisMyList'), to: '/mylist' });
         return list;
     }, [ shows, movies, animeView, hasAnimeTag, collections ]);
 
@@ -102,7 +102,8 @@ export const useNetfluisNav = () => {
     const current = useMemo<NetfluisNavKey | null>(() => {
         const path = location.pathname;
         if (path === '/home') return searchParams.get('tab') === '1' ? 'mylist' : 'home';
-        if (path === '/list' && searchParams.get('tag') === ANIME_TAG) return 'anime';
+        if (path === '/mylist') return 'mylist';
+        if (path === '/anime' || (path === '/list' && searchParams.get('tag') === ANIME_TAG)) return 'anime';
         if (!libraryId) return null;
         if (libraryId === shows?.Id) return 'shows';
         if (libraryId === movies?.Id) return 'movies';

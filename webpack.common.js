@@ -48,6 +48,7 @@ const config = {
         ...THEMES_BY_ID
     },
     resolve: {
+        alias: { '@jellyfin/ux-web': path.resolve(__dirname, 'src/assets/netfluis') },
         extensions: ['.tsx', '.ts', '.js'],
         modules: [
             path.resolve(__dirname, 'src'),
@@ -87,7 +88,7 @@ const config = {
                 'robots.txt',
                 {
                     from: 'touchicon*.png',
-                    context: path.resolve(__dirname, 'node_modules/@jellyfin/ux-web/favicons'),
+                    context: path.resolve(__dirname, 'src/assets/netfluis'),
                     to: 'favicons'
                 },
                 ...Assets.map(asset => {

@@ -1,3 +1,4 @@
+import { loadSpotlight } from './spotlight';
 import layoutManager from 'components/layoutManager';
 import { getUserViewsQuery } from 'hooks/useUserViews';
 import globalize from 'lib/globalize';
@@ -70,6 +71,7 @@ export function loadSections(elem, apiClient, user, userSettings) {
 
                 elem.innerHTML = html;
                 elem.classList.add('homeSectionsContainer');
+                loadSpotlight(elem, apiClient, userId).catch(error => console.warn('Netfluis spotlight', error));
 
                 const promises = [];
                 const sections = getAllSectionsToShow(userSettings, userSectionCount);

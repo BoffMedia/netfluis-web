@@ -1,3 +1,4 @@
+import { setupLanguages, languageValue } from '../languageOrder';
 import { MediaSegmentType } from '@jellyfin/sdk/lib/generated-client/models/media-segment-type';
 import escapeHTML from 'escape-html';
 
@@ -31,20 +32,6 @@ function fillSkipLengths(select) {
     }).map(o => {
         return `<option value="${o.value}">${o.name}</option>`;
     }).join('');
-}
-
-function populateLanguages(select, languages) {
-    let html = '';
-
-    html += `<option value=''>${globalize.translate('AnyLanguage')}</option>`;
-
-    for (let i = 0, length = languages.length; i < length; i++) {
-        const culture = languages[i];
-
-        html += `<option value='${culture.ThreeLetterISOLanguageName}'>${culture.DisplayName}</option>`;
-    }
-
-    select.innerHTML = html;
 }
 
 function populateMediaSegments(container, userSettings) {
@@ -199,9 +186,10 @@ function loadForm(context, user, userSettings, systemInfo, apiClient) {
     context.querySelector('#selectAllowedAudioChannels').value = userSettings.allowedAudioChannels();
 
     apiClient.getCultures().then(allCultures => {
-        populateLanguages(context.querySelector('#selectAudioLanguage'), allCultures);
-
-        context.querySelector('#selectAudioLanguage', context).value = user.Configuration.AudioLanguagePreference || '';
+        const audio = context.querySelector('#selectAudioLanguage');
+        setupLanguages(audio, allCultures, user.Configuration.AudioLanguagePreference, () => {
+            context.querySelector('.chkPlayDefaultAudioTrack').checked = false;
+        });
         context.querySelector('.chkEpisodeAutoPlay').checked = user.Configuration.EnableNextEpisodeAutoPlay || false;
     });
 
@@ -296,7 +284,7 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
     setMaxBitrateFromField(context.querySelector('.selectMusicInternetQuality'), false, 'Audio');
 
     userSettingsInstance.allowedAudioChannels(context.querySelector('#selectAllowedAudioChannels').value);
-    user.Configuration.AudioLanguagePreference = context.querySelector('#selectAudioLanguage').value;
+    user.Configuration.AudioLanguagePreference = languageValue(context.querySelector('#selectAudioLanguage'));
     user.Configuration.PlayDefaultAudioTrack = context.querySelector('.chkPlayDefaultAudioTrack').checked;
     user.Configuration.EnableNextEpisodeAutoPlay = context.querySelector('.chkEpisodeAutoPlay').checked;
     userSettingsInstance.preferFmp4HlsContainer(context.querySelector('.chkPreferFmp4HlsContainer').checked);

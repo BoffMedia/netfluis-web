@@ -7,7 +7,7 @@ import focusManager from '../focusManager';
 import layoutManager from '../layoutManager';
 import loading from '../loading/loading';
 import subtitleAppearanceHelper from './subtitleappearancehelper';
-import settingsHelper from '../settingshelper';
+import { setupLanguages, languageValue } from '../languageOrder';
 import dom from '../../utils/dom';
 import Events from '../../utils/events.ts';
 
@@ -47,9 +47,7 @@ function loadForm(context, user, userSettings, appearanceSettings, apiClient) {
 
         const selectSubtitleLanguage = context.querySelector('#selectSubtitleLanguage');
 
-        settingsHelper.populateLanguages(selectSubtitleLanguage, allCultures);
-
-        selectSubtitleLanguage.value = user.Configuration.SubtitleLanguagePreference || '';
+        setupLanguages(selectSubtitleLanguage, allCultures, user.Configuration.SubtitleLanguagePreference);
         context.querySelector('#selectSubtitlePlaybackMode').value = user.Configuration.SubtitleMode || '';
 
         context.querySelector('#selectSubtitlePlaybackMode').dispatchEvent(new CustomEvent('change', {}));
@@ -85,7 +83,7 @@ function saveUser(context, user, userSettingsInstance, appearanceKey, apiClient)
 
     userSettingsInstance.setSubtitleAppearanceSettings(appearanceSettings, appearanceKey);
 
-    user.Configuration.SubtitleLanguagePreference = context.querySelector('#selectSubtitleLanguage').value;
+    user.Configuration.SubtitleLanguagePreference = languageValue(context.querySelector('#selectSubtitleLanguage'));
     user.Configuration.SubtitleMode = context.querySelector('#selectSubtitlePlaybackMode').value;
 
     return apiClient.updateUserConfiguration(user.Id, user.Configuration);

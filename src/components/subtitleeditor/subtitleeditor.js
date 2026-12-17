@@ -154,7 +154,8 @@ function fillLanguages(context, apiClient, languages) {
             const lang = user.Configuration.SubtitleLanguagePreference;
 
             if (lang) {
-                selectLanguage.value = lang;
+                const first = lang.split(',')[0];
+                selectLanguage.value = ['es-ES', 'es-419'].includes(first) ? 'spa' : first;
             }
         });
     }

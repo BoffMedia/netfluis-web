@@ -30,7 +30,10 @@ function pathIcon(path) {
 
 function count(value) {
     // Board: a separator from four digits up (1.916), which es-ES leaves out
-    return String(Math.round(Number(value) || 0)).replace(/\B(?=(\d{3})+$)/g, isSpanish() ? '.' : ',');
+    const digits = String(Math.round(Number(value) || 0));
+    const groups = [];
+    for (let end = digits.length; end > 0; end -= 3) groups.unshift(digits.slice(Math.max(0, end - 3), end));
+    return groups.join(isSpanish() ? '.' : ',');
 }
 
 /** Splits the server's one-line name into the board's three columns. */

@@ -1,7 +1,7 @@
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base-item-dto';
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
-import { getGenreApi } from '@jellyfin/sdk/lib/utils/api/genre-api';
+import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -29,19 +29,25 @@ const toPath = (url: string) => url.replace(/^#/, '');
 
 const viewUrl = (view: BaseItemDto) => toPath(appRouter.getRouteUrl(view, { context: view.CollectionType }));
 
-/** Finds the "Anime" genre, so the Anime link can open it when there is no Anime library. */
-const useAnimeGenre = (enabled: boolean) => {
+/** Anime titles carry the "anime" tag (the library has no Anime folder or genre). */
+export const ANIME_TAG = 'anime';
+export const ANIME_PATH = '/list?type=Series,Movie&tag=' + ANIME_TAG;
+
+/** Whether any title carries the anime tag, so the Anime link only shows when it leads somewhere. */
+const useHasAnimeTag = (enabled: boolean) => {
     const { api, user } = useApi();
     return useQuery({
-        queryKey: [ 'Netfluis', 'AnimeGenre', user?.Id ],
+        queryKey: [ 'Netfluis', 'AnimeTag', user?.Id ],
         queryFn: async ({ signal }) => {
-            const response = await getGenreApi(api!).getGenres({
+            const response = await getLibraryApi(api!).getItems({
                 userId: user?.Id,
-                searchTerm: 'Anime',
+                tags: [ ANIME_TAG ],
                 includeItemTypes: [ BaseItemKind.Series, BaseItemKind.Movie ],
-                limit: 5
+                recursive: true,
+                limit: 1,
+                enableTotalRecordCount: false
             }, { signal });
-            return response.data.Items?.find(genre => ANIME.test(genre.Name || '')) || null;
+            return Boolean(response.data.Items?.length);
         },
         enabled: enabled && !!api && !!user,
         staleTime: 60 * 60 * 1000
@@ -65,7 +71,7 @@ export const useNetfluisNav = () => {
     const movies = views.find(v => v.CollectionType === CollectionType.Movies && !ANIME.test(v.Name || ''));
     const animeView = views.find(v => ANIME.test(v.Name || ''));
     const collections = views.find(v => v.CollectionType === CollectionType.Boxsets);
-    const { data: animeGenre } = useAnimeGenre(!isPending && !animeView);
+    const { data: hasAnimeTag } = useHasAnimeTag(!isPending && !animeView);
 
     const links = useMemo<NetfluisNavLink[]>(() => {
         const list: NetfluisNavLink[] = [ { key: 'home', label: globalize.translate('Home'), to: '/home' } ];
@@ -73,13 +79,13 @@ export const useNetfluisNav = () => {
         if (movies) list.push({ key: 'movies', label: globalize.translate('Movies'), to: viewUrl(movies) });
         if (animeView) {
             list.push({ key: 'anime', label: 'Anime', to: viewUrl(animeView) });
-        } else if (animeGenre) {
-            list.push({ key: 'anime', label: 'Anime', to: toPath(appRouter.getRouteUrl(animeGenre)) });
+        } else if (hasAnimeTag) {
+            list.push({ key: 'anime', label: 'Anime', to: ANIME_PATH });
         }
         if (collections) list.push({ key: 'collections', label: globalize.translate('Collections'), to: viewUrl(collections) });
         list.push({ key: 'mylist', label: globalize.translate('NetfluisMyList'), to: '/home?tab=1' });
         return list;
-    }, [ shows, movies, animeView, animeGenre, collections ]);
+    }, [ shows, movies, animeView, hasAnimeTag, collections ]);
 
     const more = useMemo<(BaseItemDto | MenuLink)[]>(() => {
         const used = new Set([ shows?.Id, movies?.Id, animeView?.Id, collections?.Id ]);
@@ -96,15 +102,14 @@ export const useNetfluisNav = () => {
     const current = useMemo<NetfluisNavKey | null>(() => {
         const path = location.pathname;
         if (path === '/home') return searchParams.get('tab') === '1' ? 'mylist' : 'home';
-        const animeGenreId = animeGenre?.Id;
-        if (animeGenreId && searchParams.get('genreId') === animeGenreId) return 'anime';
+        if (path === '/list' && searchParams.get('tag') === ANIME_TAG) return 'anime';
         if (!libraryId) return null;
         if (libraryId === shows?.Id) return 'shows';
         if (libraryId === movies?.Id) return 'movies';
         if (libraryId === animeView?.Id) return 'anime';
         if (libraryId === collections?.Id) return 'collections';
         return null;
-    }, [ location.pathname, searchParams, animeGenre, libraryId, shows, movies, animeView, collections ]);
+    }, [ location.pathname, searchParams, libraryId, shows, movies, animeView, collections ]);
 
     const currentMoreId = libraryId && more.some(v => 'Id' in v && v.Id === libraryId) ? libraryId : undefined;
 

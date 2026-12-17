@@ -86,10 +86,6 @@
     color: #5a9dff;
 }
 
-/* Top bar over artwork: a soft fade until the page scrolls, then solid soft black */
-.MuiAppBar-colorTransparent {
-    background-image: linear-gradient(180deg, rgba(19, 19, 19, 0.9) 0%, rgba(19, 19, 19, 0) 100%);
-}
 
 /* Ajustes: the account name large, the options as rows on one soft panel */
 .userPreferencesPage .headerUsername {

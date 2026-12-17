@@ -131,11 +131,16 @@
 }
 
 // The app bar already offsets the page. A second inset leaves a blank strip.
-#indexPage:has(#homeTab.is-active .nfHero:not([hidden])) {
+#indexPage:has(#homeTab.is-active .nfHome) {
     padding-top: 0 !important;
     overflow-x: clip;
 }
 
 .layout-tv .nfHero:not([hidden]) {
     margin-top: 0;
+}
+
+// Inicio's hero starts behind the see-through top bar, as on the design board.
+#homeTab .nfHome {
+    margin-top: calc(-1 * var(--nf-appbar-height, 76px));
 }

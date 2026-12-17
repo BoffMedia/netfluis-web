@@ -1,5 +1,4 @@
-import { loadDiscovery } from './discovery';
-import { loadSpotlight } from './spotlight';
+import { renderHome } from './nfhome';
 import layoutManager from 'components/layoutManager';
 import { DEFAULT_SECTIONS, HomeSectionType } from 'constants/homeSectionType';
 import { getUserViewsQuery } from 'hooks/api/useUserViews';
@@ -87,12 +86,17 @@ export function loadSections(elem, apiClient, user, userSettings) {
         .then(function (userViews) {
             let html = '';
 
+            if (userViews.length && !layoutManager.tv) {
+                // Netfluis Inicio (design board «Inicio») replaces Jellyfin's configurable sections.
+                elem.nfTeardown?.();
+                elem.nfTeardown = renderHome(elem, apiClient, userId);
+                return;
+            }
+
             if (userViews.length) {
                 const sections = getAllSectionsToShow(userSettings);
                 elem.innerHTML = getSlotsHtml(sections);
                 elem.classList.add('homeSectionsContainer');
-                loadDiscovery(elem, apiClient, userId, userViews);
-                loadSpotlight(elem, apiClient, userId).catch(error => console.warn('Netfluis spotlight', error));
 
                 const promises = sections
                     .map((section, index) => (
@@ -128,8 +132,8 @@ export function loadSections(elem, apiClient, user, userSettings) {
 }
 
 export function destroySections(elem) {
-    elem.querySelector('.nfHero')?.stopSpotlight?.();
-    for (const shelf of elem.querySelectorAll('.nfShelf')) shelf.disconnectRail?.();
+    elem.nfTeardown?.();
+    elem.nfTeardown = null;
     const elems = elem.querySelectorAll('.itemsContainer');
     for (const e of elems) {
         e.fetchData = null;

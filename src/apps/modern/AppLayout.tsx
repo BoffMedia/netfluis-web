@@ -11,15 +11,13 @@ import { PUBLIC_PATHS } from 'components/router/appRouter';
 import ThemeCss from 'components/ThemeCss';
 import { useApi } from 'hooks/useApi';
 
-import AppToolbar from './components/AppToolbar';
+import NetfluisHeader from './components/AppToolbar/netfluis/NetfluisHeader';
 import NetfluisTabBar, { TAB_BAR_HEIGHT } from './components/AppToolbar/netfluis/NetfluisTabBar';
 import LibraryToolbar from './features/libraries/components/LibraryToolbar';
 import { LibraryProvider } from './features/libraries/hooks/useLibrary';
 import { isLibraryPath } from './features/libraries/utils/path';
 
 import './AppOverrides.scss';
-
-const noDrawer = () => { /* Netfluis uses a tab bar instead of the drawer */ };
 
 export const Component = () => {
     const { user } = useApi();
@@ -41,12 +39,10 @@ export const Component = () => {
                 }}
             >
                 <StrictMode>
-                    <OffsetAppBar dense>
-                        <AppToolbar
-                            isDrawerAvailable={false}
-                            isDrawerOpen={false}
-                            onDrawerButtonClick={noDrawer}
-                        />
+                    <OffsetAppBar dense className='nfBar'>
+                        {location.pathname !== '/video' && (
+                            <NetfluisHeader isPublic={PUBLIC_PATHS.includes(location.pathname)} />
+                        )}
                         {isLibraryPath(location.pathname) && <LibraryToolbar />}
                     </OffsetAppBar>
 

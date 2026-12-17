@@ -18,6 +18,7 @@ import toast from 'components/toast/toast';
 import dialogHelper from 'components/dialogHelper/dialogHelper';
 import baseAlert from 'components/alert';
 
+import { renderProfiles } from 'components/netfluis/nfprofiles';
 import './login.scss';
 
 const domPurify = createDOMPurify();
@@ -25,7 +26,6 @@ domPurify.setConfig({
     // eslint-disable-next-line @typescript-eslint/naming-convention, sonarjs/regex-complexity -- DOMPurify config option; customizes its default regex
     ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|tel|callto|cid|xmpp|matrix|tg|whatsapp|signal|ircs?):|[^a-z]|[a-z+.-]+(?:[^-a-z+.:]|$))/i
 });
-
 
 // Only opt-in names are stored by the chooser. Always authenticate on selection.
 function profileKey(client) {
@@ -167,7 +167,7 @@ function loadUserList(context, apiClient, users) {
     const es = document.documentElement.lang.startsWith('es');
     context.querySelector('.visualLoginForm h1').textContent = es ? '¿Quién está viendo?' : 'Who’s watching?';
     const list = context.querySelector('#divUsers');
-    list.replaceChildren();
+    list.innerHTML = '';
     for (const user of users) {
         const card = document.createElement('button');
         card.type = 'button';
@@ -273,6 +273,28 @@ export default function (view, params) {
     view.querySelector('.btnSelectServer').addEventListener('click', function () {
         Dashboard.selectServer();
     });
+
+    // Netfluis: outside the TV layout the board «Perfiles» replaces Jellyfin's sign-in page
+    let teardownProfiles = null;
+    if (!layoutManager.tv) {
+        view.classList.add('nfProfilesPage');
+        view.addEventListener('viewshow', function () {
+            libraryMenu.setTransparentMenu(true);
+            teardownProfiles?.();
+            const apiClient = getApiClient();
+            teardownProfiles = renderProfiles(view, apiClient, {
+                onSignedIn: (id, token) => onLoginSuccessful(id, token, apiClient, getTargetUrl()),
+                canChangeServer: appHost.supports(AppFeature.MultiServer),
+                changeServer: () => Dashboard.selectServer()
+            });
+        });
+        view.addEventListener('viewhide', function () {
+            libraryMenu.setTransparentMenu(false);
+            teardownProfiles?.();
+            teardownProfiles = null;
+        });
+        return;
+    }
 
     view.addEventListener('viewshow', function () {
         loading.show();

@@ -137,3 +137,31 @@ body.nfPlayerQuiet {
 body.nfPlayerNext .videoSubtitles {
     visibility: hidden;
 }
+
+// Board «Perfiles» on Jellyfin's sign-in page: the board replaces the page's own content
+#loginPage.nfProfilesPage {
+    background: #131313;
+
+    > :not(.nfProfiles) {
+        display: none;
+    }
+}
+
+// The board page is the whole screen, above the app bar the sign-in page sits under
+.nfB.nfProfiles {
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    overflow-y: auto;
+    background: #131313;
+}
+
+.nfB.f-profiles .p1 i.np {
+    display: grid;
+    place-items: center;
+    font-size: clamp(56px, 8vw, 110px);
+    font-style: normal;
+    font-weight: 800;
+    color: #fff;
+    background: #262626;
+}

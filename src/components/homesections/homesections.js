@@ -1,4 +1,6 @@
+import { loadDiscovery } from './discovery';
 import { renderHome } from './nfhome';
+import { loadSpotlight } from './spotlight';
 import layoutManager from 'components/layoutManager';
 import { DEFAULT_SECTIONS, HomeSectionType } from 'constants/homeSectionType';
 import { getUserViewsQuery } from 'hooks/api/useUserViews';
@@ -97,6 +99,9 @@ export function loadSections(elem, apiClient, user, userSettings) {
                 const sections = getAllSectionsToShow(userSettings);
                 elem.innerHTML = getSlotsHtml(sections);
                 elem.classList.add('homeSectionsContainer');
+                // TV layout: Jellyfin's sections with the Netfluis rows and spotlight, as before Inicio's board
+                loadDiscovery(elem, apiClient, userId, userViews);
+                loadSpotlight(elem, apiClient, userId).catch(error => console.warn('Netfluis spotlight', error));
 
                 const promises = sections
                     .map((section, index) => (
@@ -134,6 +139,8 @@ export function loadSections(elem, apiClient, user, userSettings) {
 export function destroySections(elem) {
     elem.nfTeardown?.();
     elem.nfTeardown = null;
+    elem.querySelector('.nfHero')?.stopSpotlight?.();
+    for (const shelf of elem.querySelectorAll('.nfShelf')) shelf.disconnectRail?.();
     const elems = elem.querySelectorAll('.itemsContainer');
     for (const e of elems) {
         e.fetchData = null;

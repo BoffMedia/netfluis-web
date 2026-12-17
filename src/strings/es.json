@@ -2121,5 +2121,12 @@
     "NetfluisListEmpty": "Aún no has guardado nada",
     "NetfluisAll": "Todo",
     "NetfluisTodaysPick": "Hoy toca: {0}",
-    "NetfluisSurpriseMe": "Sorpréndeme"
+    "NetfluisSurpriseMe": "Sorpréndeme",
+    "NetfluisSearchPlaceholder": "Título, episodio o persona",
+    "NetfluisClearSearch": "Borrar",
+    "NetfluisTitles": "Títulos",
+    "NetfluisPeople": "Personas",
+    "NetfluisNothingFor": "No hay nada con «{0}»",
+    "NetfluisSearchHint": "Prueba con menos letras o con el título original.",
+    "NetfluisResultsCount": "{0} resultados"
 }

@@ -50,3 +50,13 @@
 .nfScreenHost {
     margin-top: calc(-1 * var(--nf-appbar-height, 76px));
 }
+
+// A person with no photo on the server.
+.nfB .pl2 .np {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    background: #262626;
+}

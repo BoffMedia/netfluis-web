@@ -393,6 +393,12 @@ export function createHover(root, client) {
     };
 }
 
+/** A person's photo, or a plain grey frame when the server has none. */
+export function face(client, person, maxWidth = 300) {
+    const tag = person.PrimaryImageTag || person.ImageTags?.Primary;
+    return tag ? img(client.getScaledImageUrl(person.Id, { type: 'Primary', tag, maxWidth })) : el('span', 'np');
+}
+
 /** One card. kind: wide | poster | top | genre. */
 export function card(client, hover, item, kind, index, options = {}) {
     if (kind === 'genre') {

@@ -3,7 +3,7 @@ import { appRouter } from 'components/router/appRouter';
 
 import { renderCollection } from './nflibrary';
 import {
-    backdrop, bar, button, clear, createHover, duration, el, fillRow, footer, icon, iconButton, img, isSpanish, logo,
+    backdrop, bar, button, clear, createHover, duration, el, face, fillRow, footer, icon, iconButton, img, isSpanish, logo,
     openOptions, progress, rating, seriesStart, setFavourite, setPlayed, t, toast
 } from './kit';
 
@@ -571,7 +571,7 @@ async function renderPerson(root, client, item, hover) {
         for (const { person } of top) {
             const link = el('a');
             link.href = appRouter.getRouteUrl({ Id: person.Id, Type: 'Person', ServerId: item.ServerId });
-            link.append(img(client.getScaledImageUrl(person.Id, { type: 'Primary', tag: person.PrimaryImageTag, maxWidth: 300 })), document.createTextNode(person.Name));
+            link.append(face(client, person), document.createTextNode(person.Name));
             strip.appendChild(link);
         }
         peers.appendChild(strip);

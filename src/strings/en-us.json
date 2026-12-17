@@ -2121,5 +2121,12 @@
     "NetfluisListEmpty": "Nothing saved yet",
     "NetfluisAll": "All",
     "NetfluisTodaysPick": "Today’s pick: {0}",
-    "NetfluisSurpriseMe": "Surprise me"
+    "NetfluisSurpriseMe": "Surprise me",
+    "NetfluisSearchPlaceholder": "Title, episode or person",
+    "NetfluisClearSearch": "Clear",
+    "NetfluisTitles": "Titles",
+    "NetfluisPeople": "People",
+    "NetfluisNothingFor": "Nothing for “{0}”",
+    "NetfluisSearchHint": "Try fewer letters or the original title.",
+    "NetfluisResultsCount": "{0} results"
 }

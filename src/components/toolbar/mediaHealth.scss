@@ -13,3 +13,11 @@
     section { overflow-y: auto; max-height: 38vh; margin-top: 1em; }
     section button { display: block; width: 100%; text-align: start; margin-bottom: .2em; }
 }
+
+.nfHealth {
+    .integrity { display: flex; flex-wrap: wrap; gap: .45em; }
+    .integrity button:not(:disabled), .nfCheckRow button:last-child { background: #3551b8; }
+    output { display: block; color: #b6c7ff; margin: .85em 0; overflow-wrap: anywhere; }
+    .nfCheckRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35em; }
+    section button { overflow-wrap: anywhere; }
+}

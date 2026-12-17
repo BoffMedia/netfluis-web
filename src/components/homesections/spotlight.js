@@ -2,6 +2,30 @@ import { playbackManager } from 'components/playback/playbackmanager';
 import { appRouter } from 'components/router/appRouter';
 import globalize from 'lib/globalize';
 
+// Keep readable text when the logo is mostly black on the dark hero gradient.
+function hasVisibleLogo(image) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 32;
+    const context = canvas.getContext('2d');
+    if (!context) return true;
+    try {
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        let opaque = 0;
+        let dark = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i + 3] < 100) continue;
+            opaque++;
+            if (Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) < 88) dark++;
+        }
+        return opaque > 0 && dark < opaque * 0.45;
+    } catch {
+        // Cross-origin artwork may be displayed but cannot be sampled.
+        return true;
+    }
+}
+
 export async function loadSpotlight(parent, client, userId) {
     const hero = document.createElement('section');
     hero.className = 'nfHero';
@@ -67,7 +91,7 @@ export async function loadSpotlight(parent, client, userId) {
             const logo = new Image();
             logo.alt = item.Name;
             logo.onload = () => {
-                if (items[index] === item) {
+                if (items[index] === item && hasVisibleLogo(logo)) {
                     title.textContent = '';
                     title.appendChild(logo);
                 }

@@ -43,7 +43,7 @@
     overflow: hidden;
     display: flex;
     align-items: flex-end;
-    min-height: clamp(26em, 60vh, 48em);
+    min-height: clamp(25em, 56vh, 39em);
     margin-bottom: 1em;
     background: #101115;
     color: white;
@@ -54,7 +54,7 @@
         height: 100%;
         z-index: -2;
         object-fit: cover;
-        object-position: center 32%;
+        object-position: center 43%;
     }
     &::after {
         content: '';
@@ -62,7 +62,7 @@
         background: linear-gradient(90deg, #090a0fed 0%, #090a0fa6 30%, transparent 76%),
             linear-gradient(0deg, #101115 0%, #10111577 25%, transparent 70%);
     }
-    .nfCopy { width: min(42vw, 39em); padding-block: 3em 2.4em; }
+    .nfCopy { width: min(42vw, 39em); padding-block: 2em 2em; }
     .nfKicker {
         display: flex; align-items: center; gap: .55em;
         text-transform: uppercase; font-weight: 750; letter-spacing: .3em; font-size: .79em;
@@ -71,13 +71,14 @@
     h1 {
         font-size: clamp(2.1em, 4vw, 5.4em); line-height: 1.02; letter-spacing: -.045em;
         margin: .22em 0 .32em; font-weight: 800; overflow-wrap: anywhere;
-        img { display: block; max-width: 100%; max-height: 18vh; filter: drop-shadow(0 3px 8px #0007); }
+        img { display: block; max-width: 100%; max-height: min(16vh, 1.65em); filter: drop-shadow(0 3px 8px #0007); }
     }
     .nfMeta { font-size: .94em; font-weight: 600; white-space: pre-wrap; color: #e2e7fb; }
     p {
         display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
         overflow: hidden; line-height: 1.45; margin: .85em 0 1.35em; text-shadow: 0 1px 5px #000;
     }
+    .nfActions { flex-wrap: wrap; }
     .nfActions, .nfPager { display: flex; gap: .7em; align-items: center; }
     button {
         display: inline-flex; align-items: center; justify-content: center;
@@ -105,22 +106,8 @@
     }
 }
 
-.layout-desktop body:has(#indexPage:not(.hide) #homeTab:not(.hide) .nfHero:not([hidden])) .skinHeader {
-    background: #101115f5;
-    color: #fff;
-    @media (min-width: 64em) {
-        .headerTabs {
-            position: absolute;
-            inset-inline-start: 14em;
-            width: auto;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: .96em;
-        }
-    }
-}
-@media (min-width: 64em) {
-    .layout-desktop #indexPage:has(#homeTab:not(.hide) .nfHero:not([hidden])) {
-        padding-top: 3.75em !important;
-    }
+// The app bar already offsets the page. A second inset leaves a blank strip.
+.layout-desktop #indexPage:has(#homeTab.is-active .nfHero:not([hidden])) {
+    padding-top: 0 !important;
+    overflow-x: clip;
 }

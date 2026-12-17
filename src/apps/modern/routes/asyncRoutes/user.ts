@@ -17,7 +17,7 @@ export const ASYNC_USER_ROUTES: AsyncRoute[] = [
     { path: 'playlists', type: AppType.Modern },
     { path: 'mixed', type: AppType.Modern },
     { path: 'mypreferencesdisplay', page: 'user/display', type: AppType.Modern },
-    { path: 'mypreferencesmenu', page: 'user/settings' },
+    { path: 'mypreferencesmenu', page: 'settings', type: AppType.Modern },
     { path: 'quickconnect', page: 'quickConnect' },
     { path: 'search' },
     { path: 'tv', page: 'shows', type: AppType.Modern },

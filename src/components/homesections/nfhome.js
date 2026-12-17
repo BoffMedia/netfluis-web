@@ -2,6 +2,8 @@ import {
     backdrop, clear, createHover, detailsUrl, duration, el, episodeCode, fillRow, footer, icon, img, logo,
     play, progress, rating, remaining, setFavourite, t, titleOf, uniqueTitles
 } from 'components/netfluis/kit';
+import { homePrefs, NEVER_FORGET_DAYS } from 'components/netfluis/prefs';
+import * as userSettings from 'scripts/settings/userSettings';
 
 // Netfluis Inicio, built to the design board «Inicio» (Main.dc.html): a rotating hero, twelve rows,
 // a panel that grows from a cover on hover, and a footer. Class names follow the board.
@@ -36,10 +38,10 @@ export function renderHome(parent, client, userId) {
         .then(result => result.Items || []);
     const warn = label => error => console.warn('Netfluis ' + label, error);
 
-    // Rows in board order. Each placeholder fills in when its data arrives; empty rows stay hidden.
-    const order = [
-        'resume', 'nextUp', 'top', 'latest', 'genres', 'anime', 'castellano', 'childhood', 'spanish', 'because', 'collections', 'myList'
-    ];
+    // Rows in the order chosen in Ajustes › Filas de Inicio (board order by default). Each placeholder
+    // fills in when its data arrives; empty rows stay hidden, and removed rows are not drawn.
+    const prefs = homePrefs(userId);
+    const order = prefs.rows;
     const slots = {};
     for (const key of order) {
         const section = el('section', 'rw');
@@ -52,17 +54,25 @@ export function renderHome(parent, client, userId) {
 
     const hover = createHover(root, client);
     cleanups.push(hover.destroy);
-    const row = (key, heading, items, kind, options) => fillRow(slots[key], heading, items, kind, client, hover, options);
+    const row = (key, heading, items, kind, options) => {
+        if (slots[key]) fillRow(slots[key], heading, items, kind, client, hover, options);
+    };
 
     // Seguir viendo
     client.getJSON(client.getUrl('UserItems/Resume', {
         userId, Limit: ROW_LIMIT, MediaTypes: 'Video', ...common, Fields: fields
-    })).then(result => row('resume', t('NetfluisContinueWatching'), uniqueTitles(result.Items || []), 'wide', {
+    })).then(result => row('resume', t('NetfluisContinueWatching'), prefs.group ? uniqueTitles(result.Items || []) : result.Items || [], 'wide', {
         playOnClick: true, showProgress: true
     })).catch(warn('resume'));
 
     // Siguientes episodios
-    client.getNextUpEpisodes({ UserId: userId, Limit: ROW_LIMIT, ...common, EnableTotalRecordCount: false, DisableFirstEpisode: false })
+    const maxDays = userSettings.maxDaysForNextUp();
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - maxDays);
+    client.getNextUpEpisodes({
+        UserId: userId, Limit: ROW_LIMIT, ...common, EnableTotalRecordCount: false, DisableFirstEpisode: false,
+        ...(maxDays < NEVER_FORGET_DAYS ? { NextUpDateCutoff: cutoff.toISOString() } : {})
+    })
         .then(result => row('nextUp', t('NetfluisNextEpisodes'), result.Items || [], 'wide', { playOnClick: true }))
         .catch(warn('next up'));
 
@@ -72,7 +82,11 @@ export function renderHome(parent, client, userId) {
         .catch(warn('top 10'));
 
     // Recién añadido
-    titles({ SortBy: 'DateCreated', SortOrder: 'Descending', Limit: ROW_LIMIT })
+    client.getCurrentUser()
+        .then(user => titles({
+            SortBy: 'DateCreated', SortOrder: 'Descending', Limit: ROW_LIMIT,
+            ...(user?.Configuration?.HidePlayedInLatest ? { IsPlayed: false } : {})
+        }))
         .then(items => row('latest', t('NetfluisRecentlyAdded'), items, 'poster'))
         .catch(warn('latest'));
 

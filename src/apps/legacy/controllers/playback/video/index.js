@@ -35,6 +35,7 @@ import { setBackdropTransparency, TRANSPARENCY_LEVEL } from 'components/backdrop
 import { pluginManager } from 'components/pluginManager';
 import { closePanel, openEpisodesPanel, openTracksPanel } from './nfPanel';
 import { createPlayer } from 'components/netfluis/nfplayer';
+import { pictureClick } from 'components/netfluis/prefs';
 
 function getOpenedDialog() {
     // Netfluis side panels keep the controls on screen like a dialog does.
@@ -1750,7 +1751,10 @@ export default function (view) {
                 break;
 
             case 'mouse':
-                if (!e.button) {
+                // Ajustes › Controles: a click on the picture can show the controls instead of pausing
+                if (!e.button && nf && pictureClick() === 'controls') {
+                    toggleOsd();
+                } else if (!e.button) {
                     if (playPauseClickTimeout) {
                         clearTimeout(playPauseClickTimeout);
                         playPauseClickTimeout = 0;

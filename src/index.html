@@ -122,15 +122,23 @@
     <script>
         (function () {
             var intro = document.getElementById('netfluisIntro');
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) {
+            // Ajustes › Pantalla: «Presentación al abrir» and its sound, once per session
+            var store = {};
+            try {
+                store = { on: localStorage.getItem('netfluis.intro') !== '0', sound: localStorage.getItem('netfluis.introSound') !== '0', seen: sessionStorage.getItem('netfluis.introSeen') === '1' };
+                sessionStorage.setItem('netfluis.introSeen', '1');
+            } catch (e) {
+                store = { on: true, sound: true, seen: false };
+            }
+            if (!store.on || store.seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) {
                 intro.remove();
                 return;
             }
-            var sound = new Audio('assets/netfluis/chime.wav');
-            var playback = sound.play();
+            var sound = store.sound ? new Audio('assets/netfluis/chime.wav') : null;
+            var playback = sound && sound.play();
             if (playback) playback.catch(function () { /* Browser requires a user gesture. */ });
             function finish() {
-                sound.pause();
+                if (sound) sound.pause();
                 intro.remove();
                 document.removeEventListener('pointerdown', finish);
                 document.removeEventListener('keydown', finish);

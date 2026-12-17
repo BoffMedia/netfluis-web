@@ -34,13 +34,21 @@ import LibraryMenu from 'scripts/libraryMenu';
 import { setBackdropTransparency, TRANSPARENCY_LEVEL } from 'components/backdrop/backdrop';
 import { pluginManager } from 'components/pluginManager';
 import { closePanel, openEpisodesPanel, openTracksPanel } from './nfPanel';
+import { createPlayer } from 'components/netfluis/nfplayer';
 
 function getOpenedDialog() {
     // Netfluis side panels keep the controls on screen like a dialog does.
-    return document.querySelector('.dialogContainer .dialog.opened, .nfPlayerPanel');
+    return document.querySelector('.dialogContainer .dialog.opened, .nfPlayerPanel, .nfPlayer .sd:not([hidden]), .nfPlayer [role=dialog]');
 }
 
 export default function (view) {
+    // Netfluis: the board's player draws the controls outside the TV layout; Jellyfin's stay for TV.
+    const nf = layoutManager.tv ? null : createPlayer(view, {
+        back: () => appRouter.back(),
+        wake: () => showOsd()
+    });
+    if (nf) view.classList.add('nfPlayerPage');
+
     function getDisplayItem(item) {
         if (item.Type === 'TvChannel') {
             const apiClient = ServerConnections.getApiClient(item.ServerId);
@@ -158,6 +166,7 @@ export default function (view) {
 
             if (bestWidth) trickplayResolution = trickplayResolutions[bestWidth];
         }
+        nf?.setItem(item, mediaSourceId);
     }
 
     function getDisplayTimeWithoutAmPm(date, showSeconds) {
@@ -271,6 +280,7 @@ export default function (view) {
 
     function showOsd(focusElement) {
         Events.trigger(document, EventType.SHOW_VIDEO_OSD, [ true ]);
+        nf?.setQuiet(false);
         slideDownToShow(headerElement);
         showMainOsdControls(focusElement);
         resetIdle();
@@ -278,6 +288,7 @@ export default function (view) {
 
     function hideOsd() {
         Events.trigger(document, EventType.SHOW_VIDEO_OSD, [ false ]);
+        nf?.setQuiet(true);
         slideUpToHide(headerElement);
         hideMainOsdControls();
         mouseManager.hideCursor();
@@ -543,6 +554,7 @@ export default function (view) {
 
     function resetUpNextDialog() {
         comingUpNextDisplayed = false;
+        nf?.hideNext();
         const dlg = currentUpNextDialog;
 
         if (dlg) {
@@ -584,6 +596,7 @@ export default function (view) {
             currentPlayer = player;
             if (!player) return;
         }
+        nf?.bind(player);
         const state = playbackManager.getPlayerState(player);
         onStateChanged.call(player, {
             type: 'init'
@@ -610,6 +623,7 @@ export default function (view) {
         destroyStats();
         destroySubtitleSync();
         resetUpNextDialog();
+        nf?.release();
         const player = currentPlayer;
 
         if (player) {
@@ -658,7 +672,9 @@ export default function (view) {
     }
 
     function showComingUpNextIfNeeded(player, currentItem, currentTimeTicks, runtimeTicks) {
-        if (runtimeTicks && currentTimeTicks && !comingUpNextDisplayed && !currentVisibleMenu && currentItem.Type === 'Episode' && userSettings.enableNextVideoInfoOverlay()) {
+        // The Netfluis card shows over the controls, so it does not wait for them to hide
+        const menuFree = nf ? currentVisibleMenu !== 'upnext' : !currentVisibleMenu;
+        if (runtimeTicks && currentTimeTicks && !comingUpNextDisplayed && menuFree && currentItem.Type === 'Episode' && userSettings.enableNextVideoInfoOverlay()) {
             let showAtSecondsLeft = 30;
             if (runtimeTicks >= 50 * TICKS_PER_MINUTE) {
                 showAtSecondsLeft = 40;
@@ -681,6 +697,12 @@ export default function (view) {
     }
 
     function showComingUpNext(player) {
+        if (nf) {
+            if (comingUpNextDisplayed) return;
+            comingUpNextDisplayed = true;
+            playbackManager.nextItem(player).then(next => nf.showNext(next), () => { /* nothing next */ });
+            return;
+        }
         import('components/upnextdialog/upnextdialog').then(({ default: UpNextDialog }) => {
             if (!(currentVisibleMenu || currentUpNextDialog)) {
                 currentVisibleMenu = 'upnext';
@@ -1688,6 +1710,7 @@ export default function (view) {
         headerElement.classList.remove('hide');
     });
     view.addEventListener('viewdestroy', function () {
+        nf?.destroy();
         if (self.touchHelper) {
             self.touchHelper.destroy();
             self.touchHelper = null;
@@ -1705,6 +1728,11 @@ export default function (view) {
     /* eslint-disable-next-line compat/compat */
     dom.addEventListener(view, window.PointerEvent ? 'pointerdown' : 'click', function (e) {
         if (dom.parentWithClass(e.target, ['videoOsdBottom', 'upNextContainer'])) {
+            showOsd();
+            return;
+        }
+        // Netfluis controls are not the picture: only the picture (.vb) plays and pauses
+        if (e.target.closest?.('.nfPlayer') && !e.target.closest('.vb')) {
             showOsd();
             return;
         }

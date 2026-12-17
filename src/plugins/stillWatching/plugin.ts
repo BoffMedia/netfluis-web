@@ -1,6 +1,7 @@
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 
 import confirm from 'components/confirm/confirm';
+import { askStillWatching } from 'components/netfluis/nfplayer';
 import globalize from 'lib/globalize';
 import inputManager from 'scripts/inputManager';
 import { currentSettings as userSettings } from 'scripts/settings/userSettings';
@@ -60,11 +61,13 @@ class StillWatchingPlugin extends PreplayInterceptPlugin {
             // number of items.
             && (idleTime >= duration || this.playedItems.size >= count)
         ) {
-            return confirm({
+            // Netfluis: the player asks in its own «¿Sigues ahí?» card when it is on screen
+            const question = askStillWatching(this.playedItems.size) || confirm({
                 text: globalize.translate('ConfirmStillWatching'),
                 cancelText: globalize.translate('StopWatching'),
                 confirmText: globalize.translate('ContinueWatching')
-            }).then(() => {
+            });
+            return question.then(() => {
                 this.resetSession();
                 this.playedItems.add(id);
             });

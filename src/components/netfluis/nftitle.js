@@ -3,8 +3,8 @@ import { appRouter } from 'components/router/appRouter';
 
 import { renderCollection } from './nflibrary';
 import {
-    backdrop, bar, button, clear, createHover, duration, el, face, fillRow, footer, icon, iconButton, img, isSpanish, logo,
-    openOptions, progress, rating, seriesStart, setFavourite, setPlayed, t, toast
+    backdrop, bar, button, clear, createHover, duration, el, face, fillRow, footer, icon, iconButton, img, isCastellano, isSpanish, logo,
+    openOptions, progress, rating, seriesStart, setFavourite, setPlayed, streamLanguage, t, toast
 } from './kit';
 
 // Title pages built to the design boards «Película», «Serie» and «Persona».
@@ -12,36 +12,6 @@ import {
 const EPISODES_SHOWN = 6;
 const RELATED = 20;
 const CAST = 4;
-
-const ISO_639_2 = {
-    spa: 'es', eng: 'en', jpn: 'ja', fre: 'fr', fra: 'fr', ger: 'de', deu: 'de', ita: 'it', por: 'pt', kor: 'ko', chi: 'zh',
-    zho: 'zh', cat: 'ca', baq: 'eu', eus: 'eu', glg: 'gl', rus: 'ru', ara: 'ar', hin: 'hi', tha: 'th', dut: 'nl', nld: 'nl',
-    pol: 'pl', swe: 'sv', nor: 'no', dan: 'da', fin: 'fi', tur: 'tr', gre: 'el', ell: 'el', heb: 'he', hun: 'hu', cze: 'cs',
-    ces: 'cs', rum: 'ro', ron: 'ro', ukr: 'uk', vie: 'vi', ind: 'id', may: 'ms', msa: 'ms', fil: 'fil', tgl: 'tl'
-};
-
-const languageName = code => {
-    if (!code || /^(und|mis|mul|zxx)$/i.test(code)) return null;
-    const tag = ISO_639_2[code.toLowerCase()] || code;
-    try {
-        const name = new Intl.DisplayNames([ isSpanish() ? 'es' : 'en' ], { type: 'language' }).of(tag);
-        return name && name !== tag ? name.charAt(0).toUpperCase() + name.slice(1) : null;
-    } catch {
-        return null;
-    }
-};
-
-const LATIN = /latino|latin|lat\.?am|méxico|mexico/i;
-
-/** Spanish from Spain reads «Castellano»; the board shows it next to the year. */
-const isCastellano = stream => /^(spa|es)$/i.test(stream?.Language || '') && !LATIN.test(stream?.DisplayTitle || stream?.Title || '');
-
-/** Language of a stream as the boards write it: Castellano, Español latino, Inglés… */
-function streamLanguage(stream) {
-    if (isCastellano(stream)) return t('NetfluisCastellanoLabel');
-    if (/^(spa|es)$/i.test(stream.Language || '')) return t('NetfluisLatinSpanish');
-    return languageName(stream.Language);
-}
 
 function audioLabel(stream) {
     return (streamLanguage(stream) || stream.DisplayTitle || stream.Title || t('Unknown')) + channels(stream);

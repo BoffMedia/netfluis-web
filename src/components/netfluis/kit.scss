@@ -60,3 +60,80 @@
     border-radius: 6px;
     background: #262626;
 }
+
+// Board player over Jellyfin's video element. The video itself is the picture, so the board's black
+// stage stays see-through and Jellyfin's own bar and top header give way.
+.nfB.nfPlayer {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: none;
+}
+
+.nfB.f-player .pl {
+    background: none;
+}
+
+.nfB.f-player .tk i[hidden] {
+    display: none;
+}
+
+#videoOsdPage.nfPlayerPage {
+    .videoOsdBottom,
+    .upNextContainer {
+        display: none !important;
+    }
+}
+
+body.nfPlayerActive {
+    .skinHeader {
+        display: none !important;
+    }
+
+    // Subtitles sit above the controls, and drop when the controls hide (board .sub)
+    .videoSubtitles {
+        bottom: 140px;
+        padding-left: 8%;
+        padding-right: 8%;
+        transition: bottom 0.3s;
+    }
+
+    .videoSubtitlesInner {
+        font-weight: 700;
+        line-height: 1.3;
+        text-shadow: 0 0 4px #000, 0 2px 3px #000, 0 0 12px #000;
+    }
+
+    // Skip intro: the board's white button over the bottom right corner (board .ov .b)
+    .skip-button-container {
+        bottom: 150px;
+        transition: bottom 0.3s;
+    }
+
+    .skip-button {
+        flex-direction: row-reverse;
+        gap: 10px;
+        height: 52px;
+        margin-right: clamp(12px, 2.4vw, 34px);
+        padding: 0 24px;
+        border: 0;
+        border-radius: 6px;
+        background: #fff;
+        color: #131313;
+        font: 700 17px Figtree, sans-serif;
+    }
+}
+
+body.nfPlayerQuiet {
+    .videoSubtitles {
+        bottom: 52px;
+    }
+
+    .skip-button-container {
+        bottom: 50px;
+    }
+}
+
+body.nfPlayerNext .videoSubtitles {
+    visibility: hidden;
+}

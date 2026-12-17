@@ -399,6 +399,37 @@ export function face(client, person, maxWidth = 300) {
     return tag ? img(client.getScaledImageUrl(person.Id, { type: 'Primary', tag, maxWidth })) : el('span', 'np');
 }
 
+// Stream languages as the boards write them.
+const ISO_639_2 = {
+    spa: 'es', eng: 'en', jpn: 'ja', fre: 'fr', fra: 'fr', ger: 'de', deu: 'de', ita: 'it', por: 'pt', kor: 'ko', chi: 'zh',
+    zho: 'zh', cat: 'ca', baq: 'eu', eus: 'eu', glg: 'gl', rus: 'ru', ara: 'ar', hin: 'hi', tha: 'th', dut: 'nl', nld: 'nl',
+    pol: 'pl', swe: 'sv', nor: 'no', dan: 'da', fin: 'fi', tur: 'tr', gre: 'el', ell: 'el', heb: 'he', hun: 'hu', cze: 'cs',
+    ces: 'cs', rum: 'ro', ron: 'ro', ukr: 'uk', vie: 'vi', ind: 'id', may: 'ms', msa: 'ms', fil: 'fil', tgl: 'tl'
+};
+
+export const languageName = code => {
+    if (!code || /^(und|mis|mul|zxx)$/i.test(code)) return null;
+    const tag = ISO_639_2[code.toLowerCase()] || code;
+    try {
+        const name = new Intl.DisplayNames([ isSpanish() ? 'es' : 'en' ], { type: 'language' }).of(tag);
+        return name && name !== tag ? name.charAt(0).toUpperCase() + name.slice(1) : null;
+    } catch {
+        return null;
+    }
+};
+
+const LATIN = /latino|latin|lat\.?am|méxico|mexico/i;
+
+/** Spanish from Spain reads «Castellano»; the board shows it next to the year. */
+export const isCastellano = stream => /^(spa|es)$/i.test(stream?.Language || '') && !LATIN.test(stream?.DisplayTitle || stream?.Title || '');
+
+/** Language of a stream as the boards write it: Castellano, Español latino, Inglés… */
+export function streamLanguage(stream) {
+    if (isCastellano(stream)) return t('NetfluisCastellanoLabel');
+    if (/^(spa|es)$/i.test(stream.Language || '')) return t('NetfluisLatinSpanish');
+    return languageName(stream.Language);
+}
+
 /** One card. kind: wide | poster | top | genre. */
 export function card(client, hover, item, kind, index, options = {}) {
     if (kind === 'genre') {

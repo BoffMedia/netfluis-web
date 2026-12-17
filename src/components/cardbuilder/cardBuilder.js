@@ -7,6 +7,7 @@
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import { PersonKind } from '@jellyfin/sdk/lib/generated-client/models/person-kind';
 import escapeHtml from 'escape-html';
+import './preview';
 
 import { ItemAction } from 'constants/itemAction';
 import browser from 'scripts/browser';
@@ -980,6 +981,9 @@ function buildCard(index, item, apiClient, options) {
     const endDate = item.EndDate ? (' data-enddate="' + item.EndDate.toString() + '"') : '';
 
     let additionalCardContent = '';
+    if (tagName === 'div' && item.Id && ['Movie', 'Series'].includes(item.Type)) {
+        additionalCardContent += `<button type="button" class="nfExpand" aria-label="${escapeHtml(globalize.translate('Preview') + ' · ' + item.Name)}" aria-haspopup="dialog"><span class="material-icons expand_more" aria-hidden="true"></span></button>`;
+    }
 
     if (layoutManager.desktop && !options.disableHoverMenu) {
         additionalCardContent += getHoverMenuHtml(item, action);

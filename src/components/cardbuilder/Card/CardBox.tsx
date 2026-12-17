@@ -1,5 +1,7 @@
 import React, { type FC } from 'react';
 
+import '../preview';
+import globalize from 'lib/globalize';
 import layoutManager from 'components/layoutManager';
 import { ItemAction } from 'constants/itemAction';
 import type { ItemDto } from 'types/base/models/item-dto';
@@ -40,6 +42,11 @@ const CardBox: FC<CardBoxProps> = ({
     return (
         <div className={className}>
             <div className='cardScalable'>
+                {!layoutManager.tv && item.Id && (item.Type === 'Movie' || item.Type === 'Series') && (
+                    <button type='button' className='nfExpand' data-preview-id={item.Id} aria-haspopup='dialog' aria-label={globalize.translate('Preview') + ' · ' + item.Name}>
+                        <span className='material-icons expand_more' aria-hidden='true' />
+                    </button>
+                )}
                 <div className={`cardPadder cardPadder-${shape}`}></div>
                 <CardContent
                     item={item}

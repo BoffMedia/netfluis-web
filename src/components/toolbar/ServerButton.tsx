@@ -1,4 +1,4 @@
-import icon from '@jellyfin/ux-web/icon-transparent.png';
+import icon from '@jellyfin/ux-web/banner-light.png';
 import Button from '@mui/material/Button/Button';
 import React, { FC } from 'react';
 import { Link } from 'react-router-dom';
@@ -16,21 +16,11 @@ const ServerButton: FC = () => {
             variant='text'
             size='large'
             color='inherit'
-            startIcon={
-                <img
-                    src={icon}
-                    alt=''
-                    aria-hidden
-                    style={{
-                        maxHeight: '1.25em',
-                        maxWidth: '1.25em'
-                    }}
-                />
-            }
+            title={isPending ? 'Netfluis' : (systemInfo?.ServerName || 'Netfluis')}
             component={Link}
             to='/'
         >
-            {isPending ? '' : (systemInfo?.ServerName || 'Jellyfin')}
+            <img src={icon} alt='Netfluis' style={{ height: '1.85em', width: 'auto' }} />
         </Button>
     );
 };

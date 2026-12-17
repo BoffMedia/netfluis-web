@@ -1,3 +1,4 @@
+import { loadDiscovery } from './discovery';
 import { loadSpotlight } from './spotlight';
 import layoutManager from 'components/layoutManager';
 import { DEFAULT_SECTIONS, HomeSectionType } from 'constants/homeSectionType';
@@ -74,6 +75,7 @@ export function loadSections(elem, apiClient, user, userSettings) {
 
                 elem.innerHTML = html;
                 elem.classList.add('homeSectionsContainer');
+                loadDiscovery(elem, apiClient, userId);
                 loadSpotlight(elem, apiClient, userId).catch(error => console.warn('Netfluis spotlight', error));
 
                 const promises = getAllSectionsToShow(userSettings)
@@ -110,6 +112,7 @@ export function loadSections(elem, apiClient, user, userSettings) {
 }
 
 export function destroySections(elem) {
+    for (const shelf of elem.querySelectorAll('.nfShelf')) shelf.disconnectRail?.();
     const elems = elem.querySelectorAll('.itemsContainer');
     for (const e of elems) {
         e.fetchData = null;

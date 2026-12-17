@@ -562,9 +562,11 @@ function reloadFromItem(instance, page, params, item, user) {
 
     renderLogo(page, item, apiClient);
 
-    // Render the mobile header backdrop
-    if (layoutManager.mobile) {
-        renderHeaderBackdrop(page, item, apiClient);
+    const cinema = item.Type === 'Movie';
+    page.classList.toggle('nfMovie', cinema);
+    if (cinema || layoutManager.mobile) {
+        const hasArt = renderHeaderBackdrop(page, item, apiClient);
+        page.classList.toggle('nfNoArt', cinema && !hasArt);
     }
 
     renderBackdrop(page, item);
@@ -578,6 +580,14 @@ function reloadFromItem(instance, page, params, item, user) {
     renderTimerEditor(page, item, apiClient, user);
     setInitialCollapsibleState(page, item, apiClient, params.context, user);
     const canPlay = reloadPlayButtons(page, item);
+    if (cinema) {
+        const logo = page.querySelector('.detailLogo');
+        const wrapper = page.querySelector('.infoWrapper');
+        wrapper.prepend(logo);
+        const info = page.querySelector('.detailSectionContent');
+        const section = page.querySelector('.detailSection');
+        section.prepend(info);
+    }
 
     setTrailerButtonVisibility(page, item);
 

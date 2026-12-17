@@ -4,6 +4,7 @@ import Close from '@mui/icons-material/Close';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import Download from '@mui/icons-material/Download';
 import Edit from '@mui/icons-material/Edit';
+import MonitorHeart from '@mui/icons-material/MonitorHeart';
 import Logout from '@mui/icons-material/Logout';
 import PhonelinkLock from '@mui/icons-material/PhonelinkLock';
 import Settings from '@mui/icons-material/Settings';
@@ -150,6 +151,17 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
                     <ListItemText primary={globalize.translate('TabDashboard')} />
                 </MenuItem>,
                 <MenuItem
+                    key='admin-health'
+                    id='nfHealthButton'
+                    onClick={() => {
+                        onMenuClose();
+                        void import('./mediaHealth').then(module => module.showHealth());
+                    }}
+                >
+                    <ListItemIcon><MonitorHeart /></ListItemIcon>
+                    <ListItemText primary={document.documentElement.lang.startsWith('es') ? 'Estado multimedia' : 'Media health'} />
+                </MenuItem>,
+                <MenuItem
                     key='admin-metadata-link'
                     component={Link}
                     to='/metadata'
@@ -198,7 +210,7 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
                     <Logout />
                 </ListItemIcon>
                 <ListItemText>
-                    {globalize.translate('ButtonSignOut')}
+                    {document.documentElement.lang.startsWith('es') ? 'Cambiar perfil' : 'Switch profile'} · {globalize.translate('ButtonSignOut')}
                 </ListItemText>
             </MenuItem>
 

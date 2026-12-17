@@ -1,0 +1,15 @@
+.nfHealth {
+    color: #f6f7ff; width: min(85vw, 60em); background: #141721; border: 1px solid #343946; border-radius: 1em;
+    padding: clamp(1em, 3vw, 2em); max-height: 84vh;
+    &::backdrop { background: #05060bcc; }
+    header, nav, footer { display: flex; align-items: center; flex-wrap: wrap; gap: .55em; }
+    h2, footer span { margin: 0 auto 0 0; }
+    p, footer { color: #bcc4d9; line-height: 1.5; }
+    button, input { background: #292e40; border: 0; border-radius: .45em; color: white; font: inherit; padding: .65em .9em; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .45; }
+    button[aria-pressed=true], button:hover { background: #3956c4; }
+    input { width: 100%; margin: 1em 0; box-sizing: border-box; }
+    section { overflow-y: auto; max-height: 38vh; margin-top: 1em; }
+    section button { display: block; width: 100%; text-align: start; margin-bottom: .2em; }
+}

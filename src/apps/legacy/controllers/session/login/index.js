@@ -10,7 +10,6 @@ import dom from 'utils/dom';
 import loading from 'components/loading/loading';
 import layoutManager from 'components/layoutManager';
 import libraryMenu from 'scripts/libraryMenu';
-import browser from 'scripts/browser';
 import globalize from 'lib/globalize';
 import 'components/cardbuilder/card.scss';
 import 'elements/emby-checkbox/emby-checkbox';
@@ -18,7 +17,6 @@ import Dashboard from 'utils/dashboard';
 import toast from 'components/toast/toast';
 import dialogHelper from 'components/dialogHelper/dialogHelper';
 import baseAlert from 'components/alert';
-import { getDefaultBackgroundClass } from 'components/cardbuilder/utils/builder';
 
 import './login.scss';
 
@@ -28,7 +26,19 @@ domPurify.setConfig({
     ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|tel|callto|cid|xmpp|matrix|tg|whatsapp|signal|ircs?):|[^a-z]|[a-z+.-]+(?:[^-a-z+.:]|$))/i
 });
 
-const enableFocusTransform = !browser.slow && !browser.edge;
+
+// Only opt-in names are stored by the chooser. Always authenticate on selection.
+function profileKey(client) {
+    return 'netfluis.profiles.' + client.getUrl('Users/Public');
+}
+
+function savedNames(client) {
+    try {
+        return JSON.parse(localStorage.getItem(profileKey(client)) || '[]').filter(name => typeof name === 'string');
+    } catch {
+        return [];
+    }
+}
 
 function authenticateUserByName(page, apiClient, url, username, password) {
     loading.show();
@@ -36,6 +46,15 @@ function authenticateUserByName(page, apiClient, url, username, password) {
         const user = result.User;
         loading.hide();
 
+        if (page.querySelector('.nfSaveName').checked && !page.querySelector('.manualLoginForm').classList.contains('hide')) {
+            try {
+                const names = new Set(savedNames(apiClient));
+                names.add(user.Name);
+                localStorage.setItem(profileKey(apiClient), JSON.stringify([...names]));
+            } catch {
+                console.warn('Profile storage unavailable');
+            }
+        }
         onLoginSuccessful(user.Id, result.AccessToken, apiClient, url);
     }, function (response) {
         page.querySelector('#txtManualPassword').value = '';
@@ -124,6 +143,8 @@ function onLoginSuccessful(id, accessToken, apiClient, url) {
 }
 
 function showManualForm(context, showCancel, focusPassword) {
+    context.querySelector('.nfSaveName').checked = false;
+    context.querySelector('#txtManualPassword').value = '';
     context.querySelector('.chkRememberLogin').checked = appSettings.enableAutoLogin();
     context.querySelector('.manualLoginForm').classList.remove('hide');
     context.querySelector('.visualLoginForm').classList.add('hide');
@@ -143,52 +164,37 @@ function showManualForm(context, showCancel, focusPassword) {
 }
 
 function loadUserList(context, apiClient, users) {
-    let html = '';
-
+    const es = document.documentElement.lang.startsWith('es');
+    context.querySelector('.visualLoginForm h1').textContent = es ? '¿Quién está viendo?' : 'Who’s watching?';
+    const list = context.querySelector('#divUsers');
+    list.replaceChildren();
     for (const user of users) {
-        // TODO move card creation code to Card component
-        let cssClass = 'card squareCard scalableCard squareCard-scalable';
-
-        if (layoutManager.tv) {
-            cssClass += ' show-focus';
-
-            if (enableFocusTransform) {
-                cssClass += ' show-animation';
-            }
-        }
-
-        const cardBoxCssClass = 'cardBox cardBox-bottompadded';
-        html += '<button type="button" class="' + cssClass + '">';
-        html += '<div class="' + cardBoxCssClass + '">';
-        html += '<div class="cardScalable">';
-        html += '<div class="cardPadder cardPadder-square"></div>';
-        html += `<div class="cardContent" data-haspw="${user.HasPassword}" data-username="${user.Name}" data-userid="${user.Id}">`;
-        let imgUrl;
-
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'card nfProfile';
+        const avatar = document.createElement('span');
+        avatar.className = 'cardContent';
+        Object.assign(avatar.dataset, { haspw: user.HasPassword, username: user.Name, userid: user.Id });
         if (user.PrimaryImageTag) {
-            imgUrl = apiClient.getUserImageUrl(user.Id, {
-                width: 300,
-                tag: user.PrimaryImageTag,
-                type: 'Primary'
-            });
-
-            html += '<div class="cardImageContainer coveredImage" style="background-image:url(\'' + imgUrl + "');\"></div>";
+            const img = document.createElement('img');
+            img.alt = '';
+            img.src = apiClient.getUserImageUrl(user.Id, { width: 300, tag: user.PrimaryImageTag, type: 'Primary' });
+            avatar.append(img);
         } else {
-            html += `<div class="cardImage flex align-items-center justify-content-center ${getDefaultBackgroundClass()}">`;
-            html += '<span class="material-icons cardImageIcon person" aria-hidden="true"></span>';
-            html += '</div>';
+            avatar.textContent = Array.from(user.Name)[0]?.toUpperCase();
+            avatar.style.setProperty('--tone', String(user.Name.codePointAt(0) * 47 % 360));
         }
-
-        html += '</div>';
-        html += '</div>';
-        html += '<div class="cardFooter visualCardBox-cardFooter">';
-        html += '<div class="cardText singleCardText cardTextCentered">' + user.Name + '</div>';
-        html += '</div>';
-        html += '</div>';
-        html += '</button>';
+        const label = document.createElement('span');
+        label.textContent = user.Name;
+        card.append(avatar, label);
+        if (user.HasPassword) {
+            const lock = document.createElement('span');
+            lock.className = 'material-icons lock';
+            lock.setAttribute('aria-label', globalize.translate('LabelPassword'));
+            card.append(lock);
+        }
+        list.append(card);
     }
-
-    context.querySelector('#divUsers').innerHTML = html;
 }
 
 export default function (view, params) {
@@ -289,9 +295,24 @@ export default function (view, params) {
             });
 
         apiClient.getPublicUsers().then(function (users) {
-            if (users.length) {
-                showVisualForm();
+            const es = document.documentElement.lang.startsWith('es');
+            view.querySelector('.nfSaveLabel').textContent = es ? 'Mostrar mi nombre en este navegador' : 'Show my name on this browser';
+            const names = savedNames(apiClient);
+            const forget = view.querySelector('.nfForget');
+            forget.classList.toggle('hide', !names.length);
+            forget.textContent = es ? 'Olvidar nombres guardados' : 'Forget saved names';
+            forget.onclick = () => {
+                localStorage.removeItem(profileKey(apiClient));
+                forget.classList.add('hide');
                 loadUserList(view, apiClient, users);
+                view.querySelector('#txtManualName').value = '';
+                if (!users.length) showManualForm(view, false, false);
+            };
+            const profiles = users.concat(names.filter(name => !users.some(u => u.Name === name))
+                .map(name => ({ Name: name, HasPassword: true, Id: 'local' })));
+            if (profiles.length) {
+                loadUserList(view, apiClient, profiles);
+                showVisualForm();
             } else {
                 view.querySelector('#txtManualName').value = '';
                 showManualForm(view, false, false);

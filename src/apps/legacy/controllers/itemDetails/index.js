@@ -1,3 +1,4 @@
+import { showSeasons } from './seasons';
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import { ItemFields } from '@jellyfin/sdk/lib/generated-client/models/item-fields';
 import { PersonKind } from '@jellyfin/sdk/lib/generated-client/models/person-kind';
@@ -562,7 +563,8 @@ function reloadFromItem(instance, page, params, item, user) {
 
     renderLogo(page, item, apiClient);
 
-    const cinema = item.Type === 'Movie';
+    const cinema = item.Type === 'Movie' || item.Type === 'Series';
+    page.querySelector('.nfSeasons')?.remove();
     page.classList.toggle('nfMovie', cinema);
     if (cinema || layoutManager.mobile) {
         const hasArt = renderHeaderBackdrop(page, item, apiClient);
@@ -1423,6 +1425,7 @@ function renderChildren(page, item) {
             });
             isList = true;
         } else if (item.Type == 'Series') {
+            showSeasons(page, item, result.Items, apiClient);
             scrollX = enableScrollX();
             html = cardBuilder.getCardsHtml({
                 items: result.Items,

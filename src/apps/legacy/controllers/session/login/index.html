@@ -13,6 +13,10 @@
             </div>
 
             <label class="checkboxContainer">
+                <input is="emby-checkbox" type="checkbox" class="nfSaveName" />
+                <span class="nfSaveLabel"></span>
+            </label>
+            <label class="checkboxContainer">
                 <input is="emby-checkbox" type="checkbox" class="chkRememberLogin" checked />
                 <span>${RememberMe}</span>
             </label>
@@ -31,6 +35,7 @@
         <div class="visualLoginForm" style="text-align: center;">
             <h1 style="margin-top:1em;">${HeaderPleaseSignIn}</h1>
             <div id="divUsers" class="itemsContainer vertical-wrap centered"></div>
+            <button type="button" class="nfForget hide"></button>
         </div>
 
         <div class="readOnlyContent" style="margin: .5em auto 1em;">

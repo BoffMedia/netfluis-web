@@ -257,3 +257,31 @@ dialog.nfPreview {
     height: 23em;
     background: radial-gradient(ellipse at 70% 20%, #26376f, #101115);
 }
+
+.nfSeasons, .nfSagas {
+    header { display: flex; gap: 1em; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-block: 1em; }
+    select { border: 1px solid #ffffff50; background: #20232e; color: white; padding: .6em 1em; font: inherit; max-width: 100%; border-radius: .35em; }
+}
+.nfSagas .nfRailHead h2 { font-size: 1em; color: #b6bed5; }
+.nfSeasons {
+    header h2 { margin: 0; }
+    article {
+        display: grid; grid-template-columns: minmax(8em, 20%) minmax(0, 1fr); align-items: center; gap: 1.4em;
+        padding: 1em; border-top: 1px solid #ffffff25;
+        &:hover, &:focus-within { background: #ffffff0d; }
+    }
+    button { font: inherit; cursor: pointer; color: white; background: transparent; padding: 0; border: 0; text-align: start; font-weight: 650; }
+    small { margin-inline-start: 1em; color: #c4cce1; white-space: nowrap; }
+    p { margin: .6em 0 0; line-height: 1.5; color: #c3c6d0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .nfStill {
+        display: grid; place-items: center; position: relative; overflow: hidden; aspect-ratio: 16/9; width: 100%; background: #222638; border-radius: .4em;
+        img { width: 100%; height: 100%; object-fit: cover; position: absolute; }
+        span { position: relative; border-radius: 50%; padding: .3em; background: #0009; border: 1px solid white; }
+        progress { position: absolute; bottom: 0; width: 100%; height: .32em; accent-color: #597aff; }
+    }
+    @media (max-width: 40em) {
+        article { padding: .8em 0; gap: .75em; grid-template-columns: 35% minmax(0, 1fr); }
+        p { font-size: .85em; -webkit-line-clamp: 2; }
+        small { margin: .4em 0 0; display: block; }
+    }
+}

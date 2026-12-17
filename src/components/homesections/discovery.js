@@ -80,8 +80,10 @@ export function loadDiscovery(parent, client, userId) {
     const es = document.documentElement.lang.startsWith('es');
     const slots = document.createDocumentFragment();
     const top = element(slots, 'section', 'nfShelf nfTop');
+    const sagas = element(slots, 'section', 'nfShelf nfSagas');
     const picks = element(slots, 'section', 'nfShelf nfPicks');
-    top.hidden = picks.hidden = true;
+    top.hidden = picks.hidden = sagas.hidden = true;
+    loadCollections(sagas, client, userId, es).catch(error => console.warn('Collections', error));
     parent.insertBefore(slots, parent.querySelector('.section0'));
     const query = {
         IncludeItemTypes: 'Movie', Recursive: true, ExcludeLocationTypes: 'Virtual',
@@ -113,4 +115,44 @@ export function loadDiscovery(parent, client, userId) {
         return client.getItems(userId, { ...query, IsPlayed: false, SortBy: 'Random', Limit: 12 })
             .then(({ Items }) => renderRail(picks, uniqueMovies(Items), es ? 'Por descubrir' : 'Discover movies', client, false));
     }).catch(error => console.warn('Movie suggestions', error));
+}
+
+async function loadCollections(section, client, userId, es) {
+    const groups = await client.getJSON(client.getUrl('Netfluis/Collections'));
+    if (!groups.length) return;
+    const head = element(section, 'header', 'padded-left padded-right');
+    const label = es ? 'Colecciones inteligentes' : 'Smart collections';
+    element(head, 'h2', 'sectionTitle', label);
+    const select = element(head, 'select', '');
+    select.setAttribute('aria-label', label);
+    groups.forEach((g, i) => select.add(new Option(g.Name, String(i))));
+    const content = element(section, 'div', '');
+    section.hidden = false;
+    section.disconnectRail = () => content.disconnectRail?.();
+    select.onchange = async () => {
+        content.disconnectRail?.();
+        const group = groups[select.selectedIndex];
+        content.textContent = '…';
+        try {
+            const movies = new Map();
+            for (let i = 0; i < group.Ids.length; i += 60) {
+                const { Items } = await client.getItems(userId, {
+                    Ids: group.Ids.slice(i, i + 60).join(','), EnableTotalRecordCount: false, ImageTypeLimit: 1
+                });
+                if (group !== groups[select.selectedIndex]) return;
+                for (const movie of Items) movies.set(movie.Id, movie);
+            }
+            const items = group.Ids.map(id => movies.get(id)).filter(Boolean);
+            const watched = items.filter(m => m.UserData?.Played).length;
+            const order = group.Timeline ? (es ? 'Cronología' : 'Story order') : (es ? 'Orden de estreno' : 'Release order');
+            content.replaceChildren();
+            renderRail(content, items, order + ' · ' + watched + '/' + items.length + (es ? ' vistas' : ' watched'), client, false);
+            content.querySelectorAll('.nfCaption').forEach((caption, i) => {
+                caption.textContent = (items[i].UserData?.Played ? '✓ ' : '') + (i + 1) + '. ' + items[i].Name;
+            });
+        } catch {
+            if (group === groups[select.selectedIndex]) content.textContent = es ? 'Colección no disponible' : 'Collection unavailable';
+        }
+    };
+    select.onchange();
 }

@@ -70,7 +70,7 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
 
     const onMediaHealthClick = useCallback(() => {
         onMenuClose();
-        void import('./mediaHealth').then(module => module.showHealth());
+        void appRouter.show('/mediahealth');
     }, [ onMenuClose ]);
 
     const onDownloadManagerClick = useCallback(() => {

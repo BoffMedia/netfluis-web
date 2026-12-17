@@ -5,6 +5,7 @@ export const ASYNC_USER_ROUTES: AsyncRoute[] = [
     { path: 'home', type: AppType.Modern },
     { path: 'anime', type: AppType.Modern },
     { path: 'mylist', type: AppType.Modern },
+    { path: 'mediahealth', type: AppType.Modern },
     { path: 'genre', type: AppType.Modern },
     { path: 'homevideos', type: AppType.Modern },
     { path: 'livetv', type: AppType.Modern },

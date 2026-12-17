@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 
 import { appHost } from 'components/apphost';
 import { pluginManager } from 'components/pluginManager';
+import { appRouter } from 'components/router/appRouter';
 import { AppFeature } from 'constants/appFeature';
 import { PluginType } from 'constants/pluginType';
 import { useApi } from 'hooks/useApi';
@@ -104,7 +105,7 @@ const NetfluisHeader: FC<{ isPublic: boolean }> = ({ isPublic }) => {
     }, []);
     const onHealth = useCallback(() => {
         setOpen(false);
-        void import('components/toolbar/mediaHealth').then(module => module.showHealth());
+        void appRouter.show('/mediahealth');
     }, []);
     const onSignOut = useCallback(() => {
         setOpen(false);

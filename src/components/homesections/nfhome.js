@@ -1,18 +1,12 @@
-import { playbackManager } from 'components/playback/playbackmanager';
-import { appRouter } from 'components/router/appRouter';
-import globalize from 'lib/globalize';
-import * as userSettings from 'scripts/settings/userSettings';
-import Dashboard from 'utils/dashboard';
-
-import './nfhome.scss';
+import {
+    backdrop, clear, createHover, detailsUrl, duration, el, episodeCode, fillRow, footer, icon, img, logo,
+    play, progress, rating, remaining, setFavourite, t, titleOf, uniqueTitles
+} from 'components/netfluis/kit';
 
 // Netfluis Inicio, built to the design board «Inicio» (Main.dc.html): a rotating hero, twelve rows,
 // a panel that grows from a cover on hover, and a footer. Class names follow the board.
 
 const ROTATE_MS = 9000;
-const HOVER_OPEN_MS = 340;
-const HOVER_SWITCH_MS = 140;
-const HOVER_CLOSE_MS = 160;
 const ROW_LIMIT = 20;
 const GENRE_LIMIT = 12;
 const SLIDES = 5;
@@ -20,144 +14,11 @@ const ANIME_TAG = 'anime';
 const SPAIN = /^(spain|españa)$/i;
 const CHILDHOOD = { from: 1990, to: 2012 };
 
-const PATHS = {
-    play: 'M7 4.5v15l13-7.5z',
-    add: 'M12 5v14M5 12h14',
-    info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01',
-    pause: 'M6 4h4v16H6zM14 4h4v16h-4z',
-    left: 'M15 5l-7 7 7 7',
-    right: 'M9 5l7 7-7 7',
-    check: 'M5 12.5l4.5 4.5L19 7.5',
-    more: 'M5 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM12 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM19 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
-    down: 'M6 9l6 6 6-6'
-};
-const FILLED = new Set([ 'play', 'pause', 'more' ]);
-
-const t = (key, ...args) => globalize.translate(key, ...args.map(String));
-const isSpanish = () => (globalize.getCurrentLocale() || '').toLowerCase().startsWith('es');
-
-function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
-}
-
-function clear(node) {
-    while (node.firstChild) node.removeChild(node.firstChild);
-}
-
-function icon(name) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', FILLED.has(name) ? 'ic f' : 'ic');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('aria-hidden', 'true');
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', PATHS[name]);
-    svg.appendChild(path);
-    return svg;
-}
-
-function img(src) {
-    const image = el('img');
-    image.alt = '';
-    image.loading = 'lazy';
-    image.decoding = 'async';
-    if (src) image.src = src;
-    return image;
-}
-
-/** "2 h 36 min", "18 min" */
-function duration(ticks) {
-    const minutes = Math.max(1, Math.round((ticks || 0) / 600000000));
-    const h = Math.floor(minutes / 60);
-    const m = minutes % 60;
-    if (!h) return m + ' min';
-    return m ? h + ' h ' + m + ' min' : h + ' h';
-}
-
-function rating(item) {
-    if (!item.CommunityRating || item.CommunityRating <= 0) return null;
-    return '★ ' + item.CommunityRating.toLocaleString(isSpanish() ? 'es-ES' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-}
-
-function episodeCode(item) {
-    if (item.ParentIndexNumber == null) return item.IndexNumber == null ? '' : 'E' + item.IndexNumber;
-    return t('NetfluisEpisodeShort', item.ParentIndexNumber, item.IndexNumber ?? '');
-}
-
-function remaining(item) {
-    const left = (item.RunTimeTicks || 0) - (item.UserData?.PlaybackPositionTicks || 0);
-    return left > 0 ? t('NetfluisTimeLeft', duration(left)) : '';
-}
-
-function progress(item) {
-    const ticks = item.UserData?.PlaybackPositionTicks || 0;
-    return item.RunTimeTicks && ticks ? Math.min(100, ticks / item.RunTimeTicks * 100) : 0;
-}
-
-function titleOf(item) {
-    return item.Type === 'Episode' ? item.SeriesName || item.Name : item.Name;
-}
-
-/** Image helpers: wide art (backdrop, series backdrop, thumb, still) and posters. */
-function wideArt(client, item, maxWidth = 640) {
-    if (item.Type !== 'Episode' && item.BackdropImageTags?.length) {
-        return client.getScaledImageUrl(item.Id, { type: 'Backdrop', tag: item.BackdropImageTags[0], maxWidth });
-    }
-    if (item.ParentBackdropImageTags?.length) {
-        return client.getScaledImageUrl(item.ParentBackdropItemId, { type: 'Backdrop', tag: item.ParentBackdropImageTags[0], maxWidth });
-    }
-    if (item.ImageTags?.Thumb) return client.getScaledImageUrl(item.Id, { type: 'Thumb', tag: item.ImageTags.Thumb, maxWidth });
-    if (item.ParentThumbImageTag) return client.getScaledImageUrl(item.ParentThumbItemId, { type: 'Thumb', tag: item.ParentThumbImageTag, maxWidth });
-    if (item.ImageTags?.Primary) return client.getScaledImageUrl(item.Id, { type: 'Primary', tag: item.ImageTags.Primary, maxWidth });
-    return null;
-}
-
-function poster(client, item, maxWidth = 360) {
-    if (item.Type === 'Episode' && item.SeriesPrimaryImageTag) {
-        return client.getScaledImageUrl(item.SeriesId, { type: 'Primary', tag: item.SeriesPrimaryImageTag, maxWidth });
-    }
-    return item.ImageTags?.Primary ? client.getScaledImageUrl(item.Id, { type: 'Primary', tag: item.ImageTags.Primary, maxWidth }) : null;
-}
-
-function detailsUrl(item) {
-    if (item.Type === 'Episode' && item.SeriesId) {
-        return appRouter.getRouteUrl({ Id: item.SeriesId, Type: 'Series', ServerId: item.ServerId });
-    }
-    return appRouter.getRouteUrl(item);
-}
-
-/** Plays a movie or episode where it was left; a series plays its next episode. */
-async function play(client, item) {
-    let target = item;
-    if (item.Type === 'Series') {
-        const next = await client.getNextUpEpisodes({ SeriesId: item.Id, UserId: client.getCurrentUserId(), Limit: 1, EnableTotalRecordCount: false });
-        target = next.Items?.[0];
-        if (!target) {
-            const first = await client.getEpisodes(item.Id, { userId: client.getCurrentUserId(), Limit: 1 });
-            target = first.Items?.[0];
-        }
-        if (!target) return;
-    }
-    playbackManager.play({ items: [ target ], startPositionTicks: target.UserData?.PlaybackPositionTicks || 0 });
-}
-
-function uniqueTitles(items) {
-    const seen = new Set();
-    return items.filter(item => {
-        const key = item.Type === 'Episode' ? item.SeriesId : item.Id;
-        if (!key || seen.has(key)) return false;
-        seen.add(key);
-        return true;
-    });
-}
-
 /**
  * Renders Inicio into `parent`. Returns a teardown function that stops the hero and removes listeners.
  */
 export function renderHome(parent, client, userId) {
-    const root = el('div', 'nfHome');
+    const root = el('div', 'nfB f-home nfHome');
     const hero = el('section', 'hero');
     hero.setAttribute('aria-label', t('NetfluisFeatured'));
     hero.hidden = true;
@@ -187,101 +48,11 @@ export function renderHome(parent, client, userId) {
         slots[key] = section;
     }
 
-    const footer = el('footer', 'ft');
-    const settings = el('a', '', t('Settings'));
-    settings.href = '#/mypreferencesmenu';
-    const profile = el('button', '', t('NetfluisSwitchProfile'));
-    profile.type = 'button';
-    profile.addEventListener('click', () => Dashboard.logout());
-    const language = el('button', '', isSpanish() ? 'English' : 'Español');
-    language.type = 'button';
-    language.lang = isSpanish() ? 'en' : 'es';
-    language.addEventListener('click', () => {
-        userSettings.language(isSpanish() ? 'en-us' : 'es');
-        window.location.reload();
-    });
-    footer.append(settings, profile, language);
-    root.appendChild(footer);
+    root.appendChild(footer());
 
-    const hover = setUpHover(root, client);
+    const hover = createHover(root, client);
     cleanups.push(hover.destroy);
-
-    /** Fills a row with cards. kind: wide | poster | top | genre. */
-    function row(key, heading, items, kind, options = {}) {
-        const section = slots[key];
-        if (!items.length || !section) return;
-        clear(section);
-        section.setAttribute('aria-label', heading);
-        section.appendChild(el('h2', '', heading));
-        const strip = el('div', 'ro');
-        for (const [ side, path, label ] of [ [ 'l', 'left', 'Previous' ], [ 'r', 'right', 'Next' ] ]) {
-            const arrow = el('button', 'ar ' + side);
-            arrow.type = 'button';
-            arrow.setAttribute('aria-label', t(label));
-            arrow.appendChild(icon(path));
-            arrow.addEventListener('click', () => {
-                strip.scrollBy({ left: (side === 'l' ? -1 : 1) * (strip.clientWidth - 160), behavior: 'smooth' });
-            });
-            section.appendChild(arrow);
-        }
-        items.forEach((item, index) => {
-            strip.appendChild(card(item, kind, index, options));
-        });
-        section.appendChild(strip);
-        section.hidden = false;
-    }
-
-    function card(item, kind, index, options) {
-        if (kind === 'genre') {
-            const tile = el('a', 'c g');
-            tile.href = appRouter.getRouteUrl(item, { serverId: client.serverId() });
-            tile.appendChild(el('b', '', item.Name));
-            tile.appendChild(img(item.art ? poster(client, item.art, 200) : null));
-            return tile;
-        }
-
-        const link = el('a');
-        const playsOnClick = Boolean(options.playOnClick);
-        link.href = playsOnClick ? '#' : detailsUrl(item);
-        link.setAttribute('aria-label', options.label ? options.label(item) : titleOf(item));
-        if (playsOnClick) {
-            link.addEventListener('click', event => {
-                event.preventDefault();
-                play(client, item).catch(warn('play'));
-            });
-        }
-        hover.bind(link, item);
-
-        if (kind === 'top') {
-            link.className = 'c n' + (index === 9 ? ' x' : '');
-            link.appendChild(el('b', '', String(index + 1))).setAttribute('aria-hidden', 'true');
-            const frame = el('span');
-            frame.appendChild(img(poster(client, item)));
-            link.appendChild(frame);
-            return link;
-        }
-
-        const wide = kind === 'wide';
-        const percent = options.showProgress ? progress(item) : 0;
-        link.className = 'c ' + (wide ? 'w' : 't') + (percent ? ' pr' : '');
-        link.appendChild(img(wide ? wideArt(client, item) : poster(client, item)));
-        if (percent) {
-            const bar = el('span', 'bar');
-            const fill = el('i');
-            fill.style.width = percent + '%';
-            bar.appendChild(fill);
-            link.appendChild(bar);
-        }
-        const holder = el('div');
-        holder.style.flex = 'none';
-        holder.style.minWidth = '0';
-        holder.appendChild(link);
-        const caption = el('div', 'cap ' + (wide ? 'w' : 't'), titleOf(item));
-        caption.style.aspectRatio = 'auto';
-        caption.setAttribute('aria-hidden', 'true');
-        holder.appendChild(caption);
-        return holder;
-    }
+    const row = (key, heading, items, kind, options) => fillRow(slots[key], heading, items, kind, client, hover, options);
 
     // Seguir viendo
     client.getJSON(client.getUrl('UserItems/Resume', {
@@ -368,132 +139,6 @@ export function renderHome(parent, client, userId) {
     };
 }
 
-/** The panel that grows from a cover after a short hover (board: 340 ms, 140 ms when switching). */
-function setUpHover(root, client) {
-    const canHover = window.matchMedia('(hover: hover)').matches;
-    let openTimer;
-    let closeTimer;
-    let pop = null;
-
-    const close = () => {
-        clearTimeout(openTimer);
-        clearTimeout(closeTimer);
-        pop?.remove();
-        pop = null;
-    };
-    const closeSoon = () => {
-        clearTimeout(openTimer);
-        clearTimeout(closeTimer);
-        closeTimer = setTimeout(close, HOVER_CLOSE_MS);
-    };
-
-    function show(link, item) {
-        close();
-        const R = root.getBoundingClientRect();
-        const r = link.getBoundingClientRect();
-        const W = Math.min(Math.max(r.width * 1.3, 330), 380, R.width - 24);
-        const H = W * 9 / 16 + 150;
-        const cx = r.left - R.left + r.width / 2;
-        const x = Math.max(12, Math.min(cx - W / 2, R.width - W - 12));
-        const y = r.top - R.top + (r.height - H) / 2;
-
-        pop = el('div', 'pop');
-        Object.assign(pop.style, { left: x + 'px', top: y + 'px', width: W + 'px' });
-        pop.addEventListener('mouseenter', () => clearTimeout(closeTimer));
-        pop.addEventListener('mouseleave', closeSoon);
-
-        const art = el('a');
-        art.href = detailsUrl(item);
-        art.tabIndex = -1;
-        art.setAttribute('aria-hidden', 'true');
-        art.appendChild(img(wideArt(client, item, 760)));
-        pop.appendChild(art);
-
-        const percent = progress(item);
-        if (percent) {
-            const bar = el('div', 'bar');
-            const fill = el('i');
-            fill.style.width = percent + '%';
-            bar.appendChild(fill);
-            pop.appendChild(bar);
-        }
-
-        const body = el('div', 'pb');
-        const actions = el('div', 'pa');
-        const button = (className, path, label) => {
-            const b = el('button', className);
-            b.type = 'button';
-            b.setAttribute('aria-label', label);
-            b.title = label;
-            b.appendChild(icon(path));
-            actions.appendChild(b);
-            return b;
-        };
-        button('rb go', 'play', t('Play')).addEventListener('click', () => {
-            close();
-            play(client, item).catch(error => console.warn('Netfluis play', error));
-        });
-        const favouriteId = item.Type === 'Episode' ? item.SeriesId : item.Id;
-        const fav = button('rb', 'add', t('NetfluisMyList'));
-        fav.setAttribute('aria-pressed', String(Boolean(item.Type === 'Episode' ? false : item.UserData?.IsFavorite)));
-        fav.addEventListener('click', () => {
-            const next = fav.getAttribute('aria-pressed') !== 'true';
-            fav.setAttribute('aria-pressed', String(next));
-            client.updateFavoriteStatus(client.getCurrentUserId(), favouriteId, next).catch(() => fav.setAttribute('aria-pressed', String(!next)));
-        });
-        const seen = button('rb', 'check', t('NetfluisWatched'));
-        seen.setAttribute('aria-pressed', String(Boolean(item.UserData?.Played)));
-        seen.addEventListener('click', () => {
-            const next = seen.getAttribute('aria-pressed') !== 'true';
-            seen.setAttribute('aria-pressed', String(next));
-            const request = next ? client.markPlayed(client.getCurrentUserId(), item.Id, new Date()) : client.markUnplayed(client.getCurrentUserId(), item.Id);
-            request.catch(() => seen.setAttribute('aria-pressed', String(!next)));
-        });
-        const more = button('rb', 'more', t('NetfluisMoreOptions'));
-        more.addEventListener('click', async () => {
-            const [ { default: itemContextMenu }, user ] = await Promise.all([ import('components/itemContextMenu'), client.getCurrentUser() ]);
-            itemContextMenu.show({ item, positionTo: more, user, play: true, queue: true }).catch(() => { /* closed */ });
-        });
-        const info = el('a', 'rb');
-        info.style.marginLeft = 'auto';
-        info.href = detailsUrl(item);
-        info.setAttribute('aria-label', t('NetfluisMoreInfo'));
-        info.title = t('NetfluisMoreInfo');
-        info.appendChild(icon('down'));
-        actions.appendChild(info);
-        body.appendChild(actions);
-
-        body.appendChild(el('h3', '', titleOf(item)));
-        const bits = el('p');
-        const facts = item.Type === 'Episode' ?
-            [ episodeCode(item), remaining(item) || duration(item.RunTimeTicks) ] :
-            [ rating(item), item.ProductionYear, item.Type === 'Movie' && item.RunTimeTicks ? duration(item.RunTimeTicks) : null, item.Genres?.[0] ];
-        for (const fact of facts.filter(Boolean)) bits.appendChild(el('span', '', String(fact)));
-        body.appendChild(bits);
-        pop.appendChild(body);
-        root.appendChild(pop);
-    }
-
-    const onScroll = () => close();
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    return {
-        bind(link, item) {
-            if (!canHover) return;
-            link.addEventListener('mouseenter', () => {
-                clearTimeout(openTimer);
-                clearTimeout(closeTimer);
-                openTimer = setTimeout(() => show(link, item), pop ? HOVER_SWITCH_MS : HOVER_OPEN_MS);
-            });
-            link.addEventListener('mouseleave', closeSoon);
-        },
-        destroy() {
-            close();
-            window.removeEventListener('scroll', onScroll);
-        }
-    };
-}
-
 /** Hero: up to five titles that rotate every 9 s, with thumbnails and a pause button (board .hero, .th, .mo). */
 async function loadHero(hero, client, userId, titles, cleanups) {
     const userIdQuery = { userId };
@@ -524,27 +169,10 @@ async function loadHero(hero, client, userId, titles, cleanups) {
         SeriesId: slide.item.Id, UserId: userId, Limit: 1, EnableTotalRecordCount: false
     }).then(r => { slide.next = r.Items?.[0]; }).catch(() => null)));
 
-    const backdropOf = (item, maxWidth) => {
-        if (item.Type === 'Episode') {
-            return item.ParentBackdropImageTags?.length ?
-                client.getScaledImageUrl(item.ParentBackdropItemId, { type: 'Backdrop', tag: item.ParentBackdropImageTags[0], maxWidth }) :
-                null;
-        }
-        return item.BackdropImageTags?.length ?
-            client.getScaledImageUrl(item.Id, { type: 'Backdrop', tag: item.BackdropImageTags[0], maxWidth }) :
-            null;
-    };
-    const logoOf = item => {
-        if (item.Type === 'Episode') {
-            return item.ParentLogoImageTag ? client.getScaledImageUrl(item.ParentLogoItemId, { type: 'Logo', tag: item.ParentLogoImageTag, maxWidth: 900 }) : null;
-        }
-        return item.ImageTags?.Logo ? client.getScaledImageUrl(item.Id, { type: 'Logo', tag: item.ImageTags.Logo, maxWidth: 900 }) : null;
-    };
-
     const backgrounds = slides.map(({ item }) => {
         const image = el('img', 'bg');
         image.alt = '';
-        image.src = backdropOf(item, 1920) || '';
+        image.src = backdrop(client, item, 1920) || '';
         hero.appendChild(image);
         return image;
     });
@@ -588,7 +216,7 @@ async function loadHero(hero, client, userId, titles, cleanups) {
         const thumb = el('button', 'tn');
         thumb.type = 'button';
         thumb.setAttribute('aria-label', titleOf(item));
-        thumb.appendChild(img(backdropOf(item, 240)));
+        thumb.appendChild(img(backdrop(client, item, 240)));
         thumb.addEventListener('click', () => select(index));
         strip.appendChild(thumb);
         thumbs.push(thumb);
@@ -616,10 +244,10 @@ async function loadHero(hero, client, userId, titles, cleanups) {
         });
         why.textContent = reason;
         clear(h1);
-        const logo = logoOf(item);
-        if (logo) {
+        const logoUrl = logo(client, item);
+        if (logoUrl) {
             const image = el('img');
-            image.src = logo;
+            image.src = logoUrl;
             image.alt = titleOf(item);
             h1.appendChild(image);
         } else {
@@ -643,8 +271,6 @@ async function loadHero(hero, client, userId, titles, cleanups) {
         bar.hidden = !percent;
         barFill.style.width = percent + '%';
         goLabel.textContent = label;
-        const favouriteId = item.Type === 'Episode' ? item.SeriesId : item.Id;
-        fav.dataset.id = favouriteId;
         fav.setAttribute('aria-pressed', String(Boolean(item.Type !== 'Episode' && item.UserData?.IsFavorite)));
         info.href = detailsUrl(item);
         pause.setAttribute('aria-label', t(running ? 'NetfluisPauseSlides' : 'NetfluisPlaySlides'));
@@ -672,10 +298,7 @@ async function loadHero(hero, client, userId, titles, cleanups) {
     });
     fav.addEventListener('click', () => {
         const next = fav.getAttribute('aria-pressed') !== 'true';
-        fav.setAttribute('aria-pressed', String(next));
-        const item = slides[current].item;
-        if (item.UserData && item.Type !== 'Episode') item.UserData.IsFavorite = next;
-        client.updateFavoriteStatus(userId, fav.dataset.id, next).catch(() => fav.setAttribute('aria-pressed', String(!next)));
+        setFavourite(hero.parentNode, client, slides[current].item, next, value => fav.setAttribute('aria-pressed', String(value)));
     });
     pause.addEventListener('click', () => {
         running = !running;

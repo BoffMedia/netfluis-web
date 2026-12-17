@@ -24,6 +24,7 @@ import listView from 'components/listview/listview';
 import loading from 'components/loading/loading';
 import ItemDetailsMetadataList from 'components/itemDetails/ItemDetailsMetadataList';
 import { playbackManager } from 'components/playback/playbackmanager';
+import { hasTitlePage, renderTitle } from 'components/netfluis/nftitle';
 import { appRouter } from 'components/router/appRouter';
 import itemShortcuts from 'components/shortcuts';
 import { AppFeature } from 'constants/appFeature';
@@ -557,6 +558,24 @@ function reloadFromItem(instance, page, params, item, user) {
 
     libraryMenu.setTitle('');
     unmount(instance);
+
+    // Netfluis: films, series and people use the design boards' pages (not on TV).
+    instance.nfTeardown?.();
+    instance.nfTeardown = null;
+    const boardPage = !layoutManager.tv && hasTitlePage(item);
+    page.classList.toggle('nfBoardPage', boardPage);
+    if (boardPage) {
+        let host = page.querySelector(':scope > .nfTitleHost');
+        if (!host) {
+            host = document.createElement('div');
+            host.className = 'nfTitleHost';
+            page.prepend(host);
+        }
+        instance.nfTeardown = renderTitle(host, apiClient, item, () => instance.reload?.());
+        loading.hide();
+        return;
+    }
+    page.querySelector(':scope > .nfTitleHost')?.remove();
 
     // Start rendering the artwork first
     renderImage(page, item, apiClient);
@@ -2120,6 +2139,7 @@ export default function (view, params) {
 
     let currentItem;
     const self = this;
+    self.reload = () => reload(self, view, params);
 
     function init() {
         const apiClient = getApiClient();
@@ -2178,6 +2198,7 @@ export default function (view, params) {
         });
         view.addEventListener('viewdestroy', function () {
             unmount(self);
+            self.nfTeardown?.();
 
             currentItem = null;
             self._currentPlaybackMediaSources = null;

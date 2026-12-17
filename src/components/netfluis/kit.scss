@@ -1,0 +1,47 @@
+// Netfluis additions to the generated board styles (board.scss). Only what the boards leave to the app.
+
+.nfB [hidden] {
+    display: none !important;
+}
+
+// Real overviews run longer than the boards' one-liners; keep the hero to the board's height.
+.nfB .ht .ds {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+// Real logos have every shape; the boards size each by hand.
+.nfB .ht h1 img {
+    max-height: 190px;
+    object-fit: contain;
+    object-position: left bottom;
+}
+
+.nfB .pp a:hover b {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+// Title pages replace the legacy details layout; the hero starts behind the see-through top bar.
+#itemDetailPage.nfBoardPage {
+    padding-top: 0 !important;
+    overflow-x: clip;
+}
+
+#itemDetailPage.nfBoardPage > :not(.nfTitleHost) {
+    display: none !important;
+}
+
+.nfTitleHost {
+    margin-top: calc(-1 * var(--nf-appbar-height, 76px));
+}
+
+// Biographies are long; the board shows two lines' worth.
+.nfB .pe .bio {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+}

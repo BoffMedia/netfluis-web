@@ -13,7 +13,11 @@
     }, {
       "name": "Dark",
       "id": "dark",
-      "color": "#202020",
+      "color": "#202020"
+    }, {
+      "name": "Netfluis",
+      "id": "netfluis",
+      "color": "#131313",
       "default": true
     }, {
       "name": "Light",

@@ -24,7 +24,28 @@ import 'elements/emby-button/emby-button';
 import './homesections.scss';
 
 const MAX_SECTIONS = 10;
-const MAX_SECTIONS_TV = MAX_SECTIONS + 1; // TV layout can have an extra section to ensure a library section is always visible
+
+// Netfluis rows, in home order after "Recién añadido". Each is filled by discovery.js.
+const NETFLUIS_ROWS = [ 'nfGenres', 'nfAnime', 'nfCastellano', 'nfChildhood', 'nfSpanish', 'nfBecause', 'nfSagas', 'nfMyList' ];
+
+/**
+ * Netfluis home order: Seguir viendo and Siguientes episodios lead, then the top 10, then Recién añadido,
+ * then the Netfluis rows. Any other section the person enabled (libraries, music, live TV) follows at the end,
+ * so home screen settings keep working.
+ */
+function getSlotsHtml(sections) {
+    const slot = index => '<div class="verticalSection section' + index + '"></div>';
+    const shelf = name => '<section class="nfShelf ' + name + '" hidden></section>';
+    const lead = [];
+    const latest = [];
+    const rest = [];
+    sections.forEach((section, index) => {
+        if (section === HomeSectionType.Resume || section === HomeSectionType.NextUp) lead.push(slot(index));
+        else if (section === HomeSectionType.LatestMedia) latest.push(slot(index));
+        else rest.push(slot(index));
+    });
+    return lead.join('') + shelf('nfTop') + latest.join('') + NETFLUIS_ROWS.map(shelf).join('') + rest.join('');
+}
 
 export function getDefaultSection(index) {
     if (index < 0 || index > DEFAULT_SECTIONS.length) return '';
@@ -67,18 +88,13 @@ export function loadSections(elem, apiClient, user, userSettings) {
             let html = '';
 
             if (userViews.length) {
-                // TV layout can have an extra section to ensure libraries are visible
-                const totalSectionCount = layoutManager.tv ? MAX_SECTIONS_TV : MAX_SECTIONS;
-                for (let i = 0; i < totalSectionCount; i++) {
-                    html += '<div class="verticalSection section' + i + '"></div>';
-                }
-
-                elem.innerHTML = html;
+                const sections = getAllSectionsToShow(userSettings);
+                elem.innerHTML = getSlotsHtml(sections);
                 elem.classList.add('homeSectionsContainer');
-                loadDiscovery(elem, apiClient, userId);
+                loadDiscovery(elem, apiClient, userId, userViews);
                 loadSpotlight(elem, apiClient, userId).catch(error => console.warn('Netfluis spotlight', error));
 
-                const promises = getAllSectionsToShow(userSettings)
+                const promises = sections
                     .map((section, index) => (
                         loadSection(elem, apiClient, user, userSettings, userViews, section, index)
                     ));
@@ -112,6 +128,7 @@ export function loadSections(elem, apiClient, user, userSettings) {
 }
 
 export function destroySections(elem) {
+    elem.querySelector('.nfHero')?.stopSpotlight?.();
     for (const shelf of elem.querySelectorAll('.nfShelf')) shelf.disconnectRail?.();
     const elems = elem.querySelectorAll('.itemsContainer');
     for (const e of elems) {

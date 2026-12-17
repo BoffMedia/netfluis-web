@@ -5,6 +5,7 @@ import appletv from './appletv';
 import blueradiance from './blueradiance';
 import dark from './dark';
 import light from './light';
+import netfluis from './netfluis';
 import purplehaze from './purplehaze';
 import wmc from './wmc';
 
@@ -22,6 +23,7 @@ const DEFAULT_THEME = createTheme({
         blueradiance,
         dark,
         light,
+        netfluis,
         purplehaze,
         wmc
     }

@@ -1,14 +1,16 @@
 .nfHealth {
-    color: #f6f7ff; width: min(85vw, 60em); background: #141721; border: 1px solid #343946; border-radius: 1em;
+    color: #fff; width: min(85vw, 60em); background: #1f1f1f; border: 1px solid #333; border-radius: .5em;
     padding: clamp(1em, 3vw, 2em); max-height: 84vh;
-    &::backdrop { background: #05060bcc; }
+    &::backdrop { background: rgba(0, 0, 0, .75); }
+    h2 { font-weight: 800; }
     header, nav, footer { display: flex; align-items: center; flex-wrap: wrap; gap: .55em; }
     h2, footer span { margin: 0 auto 0 0; }
-    p, footer { color: #bcc4d9; line-height: 1.5; }
-    button, input { background: #292e40; border: 0; border-radius: .45em; color: white; font: inherit; padding: .65em .9em; }
+    p, footer { color: #b5b5b5; line-height: 1.5; }
+    button, input { background: #333; border: 0; border-radius: .375em; color: white; font: inherit; padding: .65em .9em; }
     button { cursor: pointer; }
     button:disabled { opacity: .45; }
-    button[aria-pressed=true], button:hover { background: #3956c4; }
+    button[aria-pressed=true], button:hover { background: #1f6bff; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #5a9dff; outline-offset: 2px; }
     input { width: 100%; margin: 1em 0; box-sizing: border-box; }
     section { overflow-y: auto; max-height: 38vh; margin-top: 1em; }
     section button { display: block; width: 100%; text-align: start; margin-bottom: .2em; }
@@ -16,8 +18,9 @@
 
 .nfHealth {
     .integrity { display: flex; flex-wrap: wrap; gap: .45em; }
-    .integrity button:not(:disabled), .nfCheckRow button:last-child { background: #3551b8; }
-    output { display: block; color: #b6c7ff; margin: .85em 0; overflow-wrap: anywhere; }
+    .integrity button:not(:disabled), .nfCheckRow button:last-child { background: #1f6bff; }
+    .integrity button:not(:disabled):hover, .nfCheckRow button:last-child:hover { background: #155deb; }
+    output { display: block; color: #5a9dff; margin: .85em 0; overflow-wrap: anywhere; }
     .nfCheckRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35em; }
     section button { overflow-wrap: anywhere; }
 }

@@ -1,3 +1,4 @@
+import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type';
 import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-by';
 import Box from '@mui/material/Box';
@@ -20,6 +21,8 @@ import { LibraryTab } from 'types/libraryTab';
 import type { ListOptions } from 'types/listOptions';
 
 import AlphabetPicker from './AlphabetPicker';
+import LibraryHero from './netfluis/LibraryHero';
+import QuickFilters from './netfluis/QuickFilters';
 import useMediaQuery from '@mui/material/useMediaQuery';
 
 const ItemsView: FC = () => {
@@ -193,6 +196,12 @@ const ItemsView: FC = () => {
 
     const hasSortName = !libraryViewSettings.SortBy.includes(ItemSortBy.Random);
 
+    // Netfluis: Películas and Series tabs open with artwork and quick filters.
+    let browseType: BaseItemKind | undefined;
+    if (viewType === LibraryTab.Movies) browseType = BaseItemKind.Movie;
+    else if (viewType === LibraryTab.Series) browseType = BaseItemKind.Series;
+    const hasFilters = Object.values(libraryViewSettings.Filters ?? {}).some(value => Array.isArray(value) ? value.length > 0 : !!value);
+
     const itemsContainerClass = classNames(
         'padded-left padded-right',
         libraryViewSettings.ViewMode === ViewMode.ListView ?
@@ -202,6 +211,18 @@ const ItemsView: FC = () => {
 
     return (
         <Box className='padded-bottom-page'>
+            {browseType && !hasFilters && !libraryViewSettings.StartIndex && (
+                <LibraryHero parentId={parentId} itemType={browseType} />
+            )}
+            {browseType && (
+                <QuickFilters
+                    parentId={parentId}
+                    itemType={browseType}
+                    settings={libraryViewSettings}
+                    setSettings={setLibraryViewSettings}
+                />
+            )}
+
             {isAlphabetPickerSupported && isAlphabetPickerEnabled && hasSortName && (
                 <AlphabetPicker
                     value={libraryViewSettings.Alphabet}

@@ -563,9 +563,10 @@ function reloadFromItem(instance, page, params, item, user) {
 
     renderLogo(page, item, apiClient);
 
-    const cinema = item.Type === 'Movie' || item.Type === 'Series';
+    const cinema = item.Type === 'Movie' || item.Type === 'Series' || item.Type === 'BoxSet';
     page.querySelector('.nfSeasons')?.remove();
     page.classList.toggle('nfMovie', cinema);
+    page.classList.toggle('nfPerson', item.Type === 'Person');
     if (cinema || layoutManager.mobile) {
         const hasArt = renderHeaderBackdrop(page, item, apiClient);
         page.classList.toggle('nfNoArt', cinema && !hasArt);

@@ -87,13 +87,13 @@ export function loadNextUp(
             serverId: apiClient.serverId()
         }) + '" class="button-flat button-flat-mini sectionTitleTextButton">';
         html += '<h2 class="sectionTitle sectionTitle-cards">';
-        html += globalize.translate('NextUp');
+        html += globalize.translate('NetfluisNextEpisodes');
         html += '</h2>';
         html += '<span class="material-icons chevron_right" aria-hidden="true"></span>';
         html += '</a>';
     } else {
         html += '<h2 class="sectionTitle sectionTitle-cards">';
-        html += globalize.translate('NextUp');
+        html += globalize.translate('NetfluisNextEpisodes');
         html += '</h2>';
     }
     html += '</div>';

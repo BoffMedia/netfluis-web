@@ -33,9 +33,11 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import LibraryMenu from 'scripts/libraryMenu';
 import { setBackdropTransparency, TRANSPARENCY_LEVEL } from 'components/backdrop/backdrop';
 import { pluginManager } from 'components/pluginManager';
+import { closePanel, openEpisodesPanel, openTracksPanel } from './nfPanel';
 
 function getOpenedDialog() {
-    return document.querySelector('.dialogContainer .dialog.opened');
+    // Netfluis side panels keep the controls on screen like a dialog does.
+    return document.querySelector('.dialogContainer .dialog.opened, .nfPlayerPanel');
 }
 
 export default function (view) {
@@ -211,19 +213,17 @@ export default function (view) {
         btnFastForward.disabled = false;
         btnRewind.disabled = false;
 
-        if (playbackManager.subtitleTracks(player).length) {
-            view.querySelector('.btnSubtitles').classList.remove('hide');
+        const hasSubtitles = playbackManager.subtitleTracks(player).length > 0;
+        if (hasSubtitles) {
             toggleSubtitleSync();
         } else {
-            view.querySelector('.btnSubtitles').classList.add('hide');
             toggleSubtitleSync('forceToHide');
         }
 
-        if (playbackManager.audioTracks(player).length > 1) {
-            view.querySelector('.btnAudio').classList.remove('hide');
-        } else {
-            view.querySelector('.btnAudio').classList.add('hide');
-        }
+        // Netfluis: one button opens audio and subtitles together; the separate audio button stays hidden.
+        view.querySelector('.btnSubtitles').classList.toggle('hide', !hasSubtitles && playbackManager.audioTracks(player).length < 2);
+        view.querySelector('.btnAudio').classList.add('hide');
+        view.querySelector('.btnNfEpisodes').classList.toggle('hide', item.Type !== 'Episode');
 
         if (currentItem.Chapters?.length > 1) {
             view.querySelector('.btnPreviousChapter').classList.remove('hide');
@@ -1018,43 +1018,6 @@ export default function (view) {
         }
     }
 
-    function showAudioTrackSelection() {
-        const player = currentPlayer;
-        const audioTracks = playbackManager.audioTracks(player);
-        const currentIndex = playbackManager.getAudioStreamIndex(player);
-        const menuItems = audioTracks.map(function (stream) {
-            const opt = {
-                name: stream.DisplayTitle,
-                id: stream.Index
-            };
-
-            if (stream.Index === currentIndex) {
-                opt.selected = true;
-            }
-
-            return opt;
-        });
-        const positionTo = this;
-
-        import('components/actionSheet/actionSheet').then(({ default: actionsheet }) => {
-            actionsheet.show({
-                items: menuItems,
-                title: globalize.translate('Audio'),
-                positionTo: positionTo
-            }).then(function (id) {
-                const index = parseInt(id, 10);
-
-                if (index !== currentIndex) {
-                    playbackManager.setAudioStreamIndex(index, player);
-                }
-            }).finally(() => {
-                resetIdle();
-            });
-
-            setTimeout(resetIdle, 0);
-        });
-    }
-
     function showSecondarySubtitlesMenu(actionsheet, positionTo) {
         const player = currentPlayer;
         if (!playbackManager.playerHasSecondarySubtitleSupport(player)) return;
@@ -1102,84 +1065,31 @@ export default function (view) {
         setTimeout(resetIdle, 0);
     }
 
-    function showSubtitleTrackSelection() {
+    function canAddSecondarySubtitle(player) {
+        const currentIndex = playbackManager.getSubtitleStreamIndex(player);
+        return playbackManager.playerHasSecondarySubtitleSupport(player)
+            && playbackManager.subtitleTracks(player).length > 0
+            && playbackManager.secondarySubtitleTracks(player).length > 0
+            && currentIndex != null && currentIndex !== -1
+            && playbackManager.trackHasSecondarySubtitleSupport(playbackManager.getSubtitleStream(player, currentIndex), player);
+    }
+
+    function showTracksPanel() {
         const player = currentPlayer;
-        const streams = playbackManager.subtitleTracks(player);
-        const secondaryStreams = playbackManager.secondarySubtitleTracks(player);
-        let currentIndex = playbackManager.getSubtitleStreamIndex(player);
-
-        if (currentIndex == null) {
-            currentIndex = -1;
-        }
-
-        streams.unshift({
-            Index: -1,
-            DisplayTitle: globalize.translate('Off')
-        });
-        const menuItems = streams.map(function (stream) {
-            const opt = {
-                name: stream.DisplayTitle,
-                id: stream.Index
-            };
-
-            if (stream.Index === currentIndex) {
-                opt.selected = true;
-            }
-
-            return opt;
-        });
-
-        /**
-            * Only show option if:
-            * - player has support
-            * - has more than 1 subtitle track
-            * - has valid secondary tracks
-            * - primary subtitle is not off
-            * - primary subtitle has support
-            */
-        const currentTrackCanAddSecondarySubtitle = playbackManager.playerHasSecondarySubtitleSupport(player)
-                && streams.length > 1
-                && secondaryStreams.length > 0
-                && currentIndex !== -1
-                && playbackManager.trackHasSecondarySubtitleSupport(playbackManager.getSubtitleStream(player, currentIndex), player);
-
-        if (currentTrackCanAddSecondarySubtitle) {
-            const secondarySubtitleMenuItem = {
-                name: globalize.translate('SecondarySubtitles'),
-                id: 'secondarysubtitle'
-            };
-            menuItems.unshift(secondarySubtitleMenuItem);
-        }
-
         const positionTo = this;
-
-        import('components/actionSheet/actionSheet').then(({ default: actionsheet }) => {
-            actionsheet.show({
-                title: globalize.translate('Subtitles'),
-                items: menuItems,
-                positionTo: positionTo
-            }).then(function (id) {
-                if (id === 'secondarysubtitle') {
-                    try {
-                        showSecondarySubtitlesMenu(actionsheet, positionTo);
-                    } catch (e) {
-                        console.error(e);
-                    }
-                } else {
-                    const index = parseInt(id, 10);
-
-                    if (index !== currentIndex) {
-                        playbackManager.setSubtitleStreamIndex(index, player);
-                    }
-                }
-
-                toggleSubtitleSync();
-            }).finally(() => {
-                resetIdle();
-            });
-
-            setTimeout(resetIdle, 0);
+        stopOsdHideTimer();
+        openTracksPanel(player, {
+            onClose: resetIdle,
+            onSubtitleChange: () => toggleSubtitleSync(),
+            onSecondary: canAddSecondarySubtitle(player) ?
+                () => import('components/actionSheet/actionSheet').then(({ default: actionsheet }) => showSecondarySubtitlesMenu(actionsheet, positionTo)) :
+                undefined
         });
+    }
+
+    function showEpisodesPanel() {
+        stopOsdHideTimer();
+        openEpisodesPanel(currentItem, { onClose: resetIdle }).catch(error => console.warn('Netfluis episodes panel', error));
     }
 
     function toggleSubtitleSync(action) {
@@ -1714,6 +1624,7 @@ export default function (view) {
         }
     });
     view.addEventListener('viewbeforehide', function () {
+        closePanel();
         if (statsOverlay) {
             statsOverlay.enabled(false);
         }
@@ -1955,8 +1866,9 @@ export default function (view) {
     btnFastForward.addEventListener('click', function () {
         playbackManager.fastForward(currentPlayer);
     });
-    view.querySelector('.btnAudio').addEventListener('click', showAudioTrackSelection);
-    view.querySelector('.btnSubtitles').addEventListener('click', showSubtitleTrackSelection);
+    view.querySelector('.btnAudio').addEventListener('click', showTracksPanel);
+    view.querySelector('.btnSubtitles').addEventListener('click', showTracksPanel);
+    view.querySelector('.btnNfEpisodes').addEventListener('click', showEpisodesPanel);
 
     // HACK: Remove `emby-button` from the rating button to make it look like the other buttons
     view.querySelector('.btnUserRating').classList.remove('emby-button');

@@ -32,6 +32,11 @@ const OffsetAppBar: FC<PropsWithChildren<OffsetAppBarProps>> = ({
         threshold: 0
     });
 
+    // Lets full-bleed artwork (the Netfluis home hero) start behind the see-through bar.
+    useLayoutEffect(() => {
+        document.documentElement.style.setProperty('--nf-appbar-height', `${height}px`);
+    }, [ height ]);
+
     useLayoutEffect(() => {
         const el = appBarRef.current;
         if (!el) return;

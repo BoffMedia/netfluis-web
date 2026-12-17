@@ -5,16 +5,21 @@
         align-items: center;
         gap: .45em;
         h2 { margin: .35em auto .35em 0; font-size: clamp(1.05em, 1.55vw, 1.6em); }
+        .nfSeeAll {
+            color: #b5b5b5; font-weight: 600; font-size: .9em; text-decoration: none; margin-inline-end: .4em;
+            &:hover { color: #fff; }
+            &:focus-visible { outline: 3px solid #5a9dff; outline-offset: 2px; }
+        }
     }
     button { font: inherit; color: white; border: 0; padding: 0; cursor: pointer; }
     .nfScroll {
-        background: #23252c;
+        background: #262626;
         border-radius: 50%;
         width: 2em;
         height: 2em;
         flex-shrink: 0;
         &:disabled { opacity: .35; cursor: default; }
-        &:hover:not(:disabled) { background: #4258ad; }
+        &:hover:not(:disabled) { background: #1f6bff; }
     }
 }
 .nfRail {
@@ -34,11 +39,11 @@
     scroll-snap-align: start;
     .nfCover {
         display: block;
-        background: #20232c;
+        background: #1f1f1f;
         position: relative;
         width: 100%;
         aspect-ratio: 16 / 9;
-        border-radius: .45em;
+        border-radius: .375em;
         overflow: hidden;
         box-shadow: 0 4px 12px #0005;
         img { position: absolute; inset: 0; object-fit: cover; width: 100%; height: 100%; }
@@ -50,7 +55,19 @@
         text-align: start;
         font-weight: 700;
         text-shadow: 0 1px 5px #000;
-        background: linear-gradient(transparent, #070912ed);
+        background: linear-gradient(transparent, rgb(19 19 19 / 93%));
+    }
+    .nfNoArt {
+        background: linear-gradient(135deg, #262626, #1a1a1a);
+        .nfCaption { background: none; inset: auto 0 0; }
+    }
+    .nfTileProgress {
+        position: absolute; inset: auto 0 0; height: .25em; background: rgb(255 255 255 / 25%);
+        span { display: block; height: 100%; background: #1f6bff; }
+    }
+    &.nfPoster {
+        width: clamp(9.5em, 12.5vw, 15em);
+        .nfCover { aspect-ratio: 2 / 3; }
     }
     &.nfRanked {
         width: clamp(12.8em, 17.6vw, 22em);
@@ -60,24 +77,24 @@
         container-type: inline-size;
         .nfCover { width: 66%; aspect-ratio: 2 / 3; }
     }
-    &:nth-child(10) { width: clamp(14em, 20vw, 25em); }
+    &.nfRanked:nth-child(10) { width: clamp(14em, 20vw, 25em); }
     .nfNumber {
         position: absolute;
         left: 0;
         bottom: .015em;
-        color: #101115;
-        font: 900 10em/.85 Arial, sans-serif;
+        color: #131313;
+        font: 900 10em/.85 Figtree, Arial, sans-serif;
         font-size: 104cqw;
-        -webkit-text-stroke: .016em #96a4ce;
+        -webkit-text-stroke: .016em #5a9dff;
         letter-spacing: -.08em;
     }
-    &:nth-child(10) .nfNumber { font-size: 55cqw; left: -.07em; letter-spacing: -.11em; }
-    &:nth-child(10) .nfCover { width: 58%; }
+    &.nfRanked:nth-child(10) .nfNumber { font-size: 55cqw; left: -.07em; letter-spacing: -.11em; }
+    &.nfRanked:nth-child(10) .nfCover { width: 58%; }
     .nfStars {
         position: absolute;
         top: .55em;
         inset-inline-start: .55em;
-        background: #080b14d9;
+        background: rgb(19 19 19 / 85%);
         padding: .3em .55em;
         border-radius: .28em;
         font-size: .79em;
@@ -98,22 +115,52 @@
         right: .5em;
         align-items: center;
         justify-content: center;
-        background: #0c101bcb;
+        background: rgb(19 19 19 / 80%);
         color: white;
-        border: 1px solid #ffffff83;
+        border: 1px solid rgb(255 255 255 / 50%);
         border-radius: 50%;
         cursor: pointer;
         font-size: inherit;
         width: 2.15em;
         height: 2.15em;
         padding: 0;
-        &:hover { background: #354cba; }
+        &:hover { background: #1f6bff; }
     }
 }
 .cardScalable button.nfExpand { top: .45em; left: .45em; right: auto; }
-.nfExpand:focus-visible, .nfShelf button:focus-visible, .nfPreview button:focus-visible {
-    outline: 3px solid #87a3ff;
+.nfExpand:focus-visible, .nfShelf button:focus-visible {
+    outline: 3px solid #5a9dff;
     outline-offset: 2px;
+}
+
+// Genre tiles on Inicio
+.nfGenre {
+    flex: none;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    width: clamp(13em, 17vw, 21em);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: .375em;
+    background: linear-gradient(135deg, #262626, #1a1a1a);
+    color: #fff;
+    text-decoration: none;
+    scroll-snap-align: start;
+    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    &::after { content: ''; position: absolute; inset: 0; background: linear-gradient(20deg, rgb(19 19 19 / 90%) 15%, rgb(19 19 19 / 20%) 70%); }
+    span { position: relative; z-index: 1; padding: .8em 1em; font-weight: 750; font-size: 1.15em; letter-spacing: -.01em; }
+    &:focus-visible { outline: 3px solid #5a9dff; outline-offset: 2px; }
+}
+
+// Titles on covers appear when pointing at them. Wide artwork keeps its title on touch screens.
+@media (hover: hover) and (pointer: fine) {
+    .nfTile .nfCover:not(.nfNoArt) .nfCaption { opacity: 0; transition: opacity .15s ease; }
+    .nfTile:hover .nfCaption, .nfTile:focus-within .nfCaption { opacity: 1; }
+}
+
+@media (hover: none), (pointer: coarse) {
+    .nfPoster .nfCover:not(.nfNoArt) .nfCaption { display: none; }
 }
 @media (hover: hover) and (pointer: fine) {
     .cardScalable, .nfTile {
@@ -127,71 +174,92 @@
         transition: transform .18s ease, box-shadow .18s ease;
         &:hover, &:focus-within { transform: translateY(-.24em); box-shadow: 0 .45em 1.1em #0005; }
     }
-    .nfPreview[open] { animation: nfOpen .2s ease-out; }
+    .nfGenre img { transition: transform .3s ease; }
+    .nfGenre:hover img, .nfGenre:focus-visible img { transform: scale(1.05); }
 }
-@keyframes nfOpen {
-    from { opacity: 0; transform: scale(.96); }
-    to { opacity: 1; transform: scale(1); }
-}
-body:has(.nfPreview[open]) { overflow: hidden; }
-dialog.nfPreview {
+// Cover panel (preview.js): grows out of a cover on hover; a sheet from the bottom on phones.
+.nfPeek {
+    position: fixed;
+    z-index: 1250;
     box-sizing: border-box;
-    background: #18191e;
+    overflow: hidden;
+    background: #1f1f1f;
     color: #fff;
-    border: 0;
-    border-radius: .85em;
-    padding: 0;
-    width: min(94vw, 50em);
-    max-height: 90vh;
-    overflow: auto;
-    box-shadow: 0 2em 6em #0009;
-    &::backdrop { background: #030409c9; }
-    button:not([hidden]) {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: .45em;
-        padding: .72em 1.1em;
-        background: #ffffff25;
-        color: white;
-        font: inherit;
-        font-weight: 650;
-        border: 0;
-        border-radius: .35em;
-        cursor: pointer;
-        &:hover { filter: brightness(.86); }
+    border-radius: .5em;
+    box-shadow: 0 1.2em 3em rgb(0 0 0 / 60%);
+    .nfPeekArt {
+        display: block; position: relative; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0;
+        background: #262626; color: #fff; font: inherit; cursor: pointer;
+        img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        img:not([src]) { display: none; }
+        &::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgb(19 19 19 / 85%)); }
     }
-    .nfDismiss:not([hidden]) {
-        position: absolute; right: 1em; top: 1em; z-index: 2; border-radius: 50%;
-        padding: .55em; background: #121317e0;
+    .nfPeekTitle {
+        position: absolute; z-index: 1; inset: auto .8em .6em; text-align: start;
+        font-weight: 800; font-size: 1.15em; line-height: 1.15; text-shadow: 0 1px 4px #000;
     }
-    .nfPicture {
-        position: relative; display: flex; align-items: flex-end;
-        min-height: min(39vh, 23em); isolation: isolate;
-        img, &::after { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: cover; z-index: -2; }
-        &::after { content: ''; z-index: -1; background: linear-gradient(transparent 25%, #18191e); }
-        h2 { margin: 0; padding: 1.7em 5% .45em; max-width: 90%; font-size: clamp(1.65em, 4vw, 3em); line-height: 1.02; letter-spacing: -.04em; }
+    .nfPeekBar {
+        position: absolute; z-index: 1; inset: auto 0 0; height: .22em; background: rgb(255 255 255 / 25%);
+        span { display: block; height: 100%; background: #1f6bff; }
     }
-    .nfSummary { padding: 0 5% 4%; }
-    .nfActions { display: flex; gap: .55em; flex-wrap: wrap; }
-    .nfStart:not([hidden]) { color: #101115; background: #fff; }
-    .nfFacts { color: #c9d6ff; font-weight: 600; margin-top: 1.4em; }
-    p { line-height: 1.55; margin-bottom: .35em; }
+    .nfPeekBody { padding: .8em .9em 1em; }
+    .nfPeekButtons {
+        display: flex; gap: .5em; align-items: center;
+        button {
+            display: inline-grid; place-items: center; width: 2.5em; height: 2.5em; padding: 0;
+            border: 2px solid rgb(255 255 255 / 55%); border-radius: 50%;
+            background: rgb(38 38 38 / 90%); color: #fff; font-size: inherit; cursor: pointer;
+            .material-icons { font-size: 1.35em; }
+            &:hover { border-color: #fff; background: #333; }
+            &[aria-pressed="true"] { background: #1f6bff; border-color: #1f6bff; }
+            &[hidden] { display: none; }
+        }
+        .nfPeekPlay { background: #fff; border-color: #fff; color: #131313; &:hover { background: #d9d9d9; } }
+        .nfPeekInfo { margin-inline-start: auto; }
+    }
+    button:focus-visible { outline: 3px solid #5a9dff; outline-offset: 2px; }
+    .nfPeekFacts { display: flex; flex-wrap: wrap; gap: .25em .8em; margin-top: .8em; font-size: .9em; font-weight: 600; color: #e0e0e0; }
+    .nfPeekGenres { margin-top: .35em; font-size: .85em; color: #b5b5b5; }
+    .nfPeekOverview {
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+        margin: .6em 0 0; font-size: .85em; line-height: 1.45; color: #cfcfcf;
+        &:empty { display: none; }
+    }
+    &.nfPeekSheet {
+        inset: auto 0 0; width: auto !important; max-height: 85vh; overflow: auto;
+        border-radius: .9em .9em 0 0; padding-bottom: env(safe-area-inset-bottom, 0);
+        .nfPeekButtons button { width: 2.9em; height: 2.9em; }
+        .nfPeekOverview { -webkit-line-clamp: 5; }
+    }
+}
+.nfPeekScrim { position: fixed; inset: 0; z-index: 1249; background: rgb(0 0 0 / 60%); }
+@media (prefers-reduced-motion: no-preference) {
+    .nfPeek:not(.nfPeekSheet) { animation: nfPeekGrow .2s ease-out both; }
+    .nfPeekSheet { animation: nfPeekRise .22s ease-out both; }
+}
+@keyframes nfPeekGrow {
+    from { opacity: .4; transform: scale(var(--nf-peek-from, .7)); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes nfPeekRise {
+    from { transform: translateY(100%); }
+    to { transform: none; }
 }
 #itemDetailPage.nfMovie {
-    color: #fafafa;
-    background: #101115;
+    color: #fff;
+    background: #131313;
     padding-top: 0 !important;
     overflow-x: clip;
     .itemBackdrop {
         display: block !important;
         margin: 0;
-        height: max(26em, 59vh);
-        background-position: center 30%;
+        height: max(28em, 66vh);
+        margin-top: calc(-1 * var(--nf-appbar-height, 48px));
+        background-position: center 25%;
         background-attachment: scroll;
         &::after {
             content: ''; position: absolute; inset: 0;
-            background: linear-gradient(90deg, #090a0fd9, transparent 78%), linear-gradient(0deg, #101115, transparent 80%);
+            background: linear-gradient(90deg, rgb(19 19 19 / 88%), transparent 75%), linear-gradient(0deg, #131313, transparent 75%);
         }
     }
     .detailImageContainer { display: none; }
@@ -215,15 +283,16 @@ dialog.nfPreview {
     .itemMiscInfo { justify-content: flex-start; flex-wrap: wrap; }
     .mainDetailButtons { flex-wrap: wrap; gap: .55em; padding: 0; justify-content: flex-start; margin: .85em 0; }
     .detailButton {
-        border: 1px solid #ffffff60; border-radius: 50%; background: #282932cc; color: white;
+        border: 2px solid rgb(255 255 255 / 55%); border-radius: 50%; background: rgb(38 38 38 / 85%); color: white;
         width: 2.65em; height: 2.65em; margin: 0; font-size: 1em; padding: 0;
-        &:hover, &:focus-visible { background: #344cbb; }
+        &:hover { border-color: #fff; background: #333; }
+        &:focus-visible { outline: 3px solid #5a9dff; outline-offset: 2px; }
     }
     .btnPlay {
-        border: 0; border-radius: .35em; background: white; color: #121318;
+        border: 0; border-radius: .375em; background: white; color: #131313;
         padding: 0 1.25em; flex-direction: row; align-items: center; justify-content: center; font-weight: 700; width: auto; text-transform: none;
         &::after { content: attr(title); margin-inline-start: .45em; }
-        &:hover, &:focus-visible { background: #d7ddf1; }
+        &:hover { background: #d9d9d9; }
     }
     .detailPagePrimaryContent { padding: .7em 4vw 1em; }
     .detailSection {
@@ -231,11 +300,11 @@ dialog.nfPreview {
         gap: 1.2em 4vw; align-items: start;
         > * { grid-column: 1 / -1; min-width: 0; }
         .detailSectionContent { grid-column: 1; }
-        .trackSelections { grid-column: 2; grid-row: 1; margin: 0; padding: 1em; background: #1a1c24; border-radius: .6em; }
+        .trackSelections { grid-column: 2; grid-row: 1; margin: 0; padding: 1em; background: #1f1f1f; border-radius: .5em; }
         .detailTrackSelect { min-width: 0; color: white; }
-        .itemDetailsGroup { margin-top: 0; color: #c1c6d6; }
+        .itemDetailsGroup { margin-top: 0; color: #b5b5b5; }
         .overview { line-height: 1.55; font-size: 1.08em; margin-top: .5em; }
-        .tagline { color: #bdcbff; font-weight: 600; }
+        .tagline { color: #5a9dff; font-weight: 600; }
     }
     @media (max-width: 55em) {
         .detailSection { display: block; }
@@ -250,38 +319,66 @@ dialog.nfPreview {
     .nfShelf .nfScroll { display: none; }
     .nfTile { width: 65vw; }
     .nfTile.nfRanked { width: 45vw; }
-    .nfPreview .nfActions { font-size: .84em; }
+    .nfTile.nfPoster { width: 34vw; }
+    .nfGenre { width: 55vw; }
 }
 
 #itemDetailPage.nfMovie.nfNoArt .itemBackdrop {
     height: 23em;
-    background: radial-gradient(ellipse at 70% 20%, #26376f, #101115);
+    background: radial-gradient(ellipse at 70% 20%, rgb(31 107 255 / 35%), #131313 70%);
 }
 
 .nfSeasons, .nfSagas {
     header { display: flex; gap: 1em; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-block: 1em; }
-    select { border: 1px solid #ffffff50; background: #20232e; color: white; padding: .6em 1em; font: inherit; max-width: 100%; border-radius: .35em; }
+    select, input[type="search"] { border: 1px solid #333; background: #262626; color: white; padding: .6em 1em; font: inherit; max-width: 100%; border-radius: .35em; }
 }
-.nfSagas .nfRailHead h2 { font-size: 1em; color: #b6bed5; }
+.nfSagas .nfRailHead h2 { font-size: 1em; color: #b5b5b5; }
 .nfSeasons {
     header h2 { margin: 0; }
     article {
         display: grid; grid-template-columns: minmax(8em, 20%) minmax(0, 1fr); align-items: center; gap: 1.4em;
-        padding: 1em; border-top: 1px solid #ffffff25;
-        &:hover, &:focus-within { background: #ffffff0d; }
+        padding: 1em; border-top: 1px solid #333; border-radius: .375em;
+        &:hover, &:focus-within { background: rgb(255 255 255 / 5%); }
+        &.nfFound { background: rgb(31 107 255 / 18%); box-shadow: inset 3px 0 #1f6bff; }
     }
+    .nfSeasonTools { display: flex; flex-wrap: wrap; gap: .6em; }
+    input[type="search"] { width: min(22em, 100%); }
+    .nfRanges {
+        display: flex; gap: .45em; overflow-x: auto; scrollbar-width: none; padding-block: .2em .9em;
+        button {
+            flex: none; padding: .45em .9em; border-radius: 2em; background: #262626; color: #b5b5b5; font-weight: 600; font-variant-numeric: tabular-nums;
+            &:hover { color: #fff; }
+            &[aria-current] { background: #fff; color: #131313; }
+        }
+    }
+    .nfEpisodeMessage { color: #b5b5b5; padding: 1em 0; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #5a9dff; outline-offset: 2px; }
     button { font: inherit; cursor: pointer; color: white; background: transparent; padding: 0; border: 0; text-align: start; font-weight: 650; }
-    small { margin-inline-start: 1em; color: #c4cce1; white-space: nowrap; }
-    p { margin: .6em 0 0; line-height: 1.5; color: #c3c6d0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    small { margin-inline-start: 1em; color: #b5b5b5; white-space: nowrap; }
+    p { margin: .6em 0 0; line-height: 1.5; color: #cfcfcf; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .nfStill {
-        display: grid; place-items: center; position: relative; overflow: hidden; aspect-ratio: 16/9; width: 100%; background: #222638; border-radius: .4em;
+        display: grid; place-items: center; position: relative; overflow: hidden; aspect-ratio: 16/9; width: 100%; background: #262626; border-radius: .375em;
         img { width: 100%; height: 100%; object-fit: cover; position: absolute; }
         span { position: relative; border-radius: 50%; padding: .3em; background: #0009; border: 1px solid white; }
-        progress { position: absolute; bottom: 0; width: 100%; height: .32em; accent-color: #597aff; }
+        progress { position: absolute; bottom: 0; width: 100%; height: .32em; accent-color: #1f6bff; }
     }
     @media (max-width: 40em) {
         article { padding: .8em 0; gap: .75em; grid-template-columns: 35% minmax(0, 1fr); }
         p { font-size: .85em; -webkit-line-clamp: 2; }
         small { margin: .4em 0 0; display: block; }
+        .nfSeasonTools, select, input[type="search"] { width: 100%; }
     }
+}
+
+// Person page: big name and photo, readable biography, credits in the rows below.
+#itemDetailPage.nfPerson {
+    color: #fff;
+    background: #131313;
+    .detailPagePrimaryContainer, .detailPageWrapperContainer { background: transparent; }
+    .detailRibbon { background: transparent; }
+    h1.itemName { font-size: clamp(2em, 3.6vw, 3.8em); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
+    .detailImageContainer .cardScalable, .detailImageContainer .cardImageContainer { border-radius: .5em; overflow: hidden; }
+    .overview { max-width: 60em; line-height: 1.6; color: #cfcfcf; }
+    .itemMiscInfo { color: #b5b5b5; }
+    .sectionTitle { font-weight: 700; letter-spacing: -.02em; }
 }

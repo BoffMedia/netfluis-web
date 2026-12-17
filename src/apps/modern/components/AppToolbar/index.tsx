@@ -1,4 +1,6 @@
 import Stack from '@mui/material/Stack';
+import { type Theme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import React, { type FC } from 'react';
 import { useLocation } from 'react-router-dom';
 
@@ -9,7 +11,7 @@ import ServerButton from 'components/toolbar/ServerButton';
 import RemotePlayButton from './RemotePlayButton';
 import SyncPlayButton from './SyncPlayButton';
 import SearchButton from './SearchButton';
-import UserViewNav from './userViews/UserViewNav';
+import NetfluisNav from './netfluis/NetfluisNav';
 
 interface AppToolbarProps {
     isDrawerAvailable: boolean
@@ -23,6 +25,7 @@ const AppToolbar: FC<AppToolbarProps> = ({
     onDrawerButtonClick
 }) => {
     const location = useLocation();
+    const isMediumScreen = useMediaQuery((t: Theme) => t.breakpoints.up('md'));
 
     // The video osd does not show the standard toolbar
     if (location.pathname === '/video') return null;
@@ -56,8 +59,8 @@ const AppToolbar: FC<AppToolbarProps> = ({
                 >
                     <ServerButton />
 
-                    {!isPublicPath && (
-                        <UserViewNav />
+                    {!isPublicPath && isMediumScreen && (
+                        <NetfluisNav />
                     )}
                 </Stack>
             )}

@@ -1,0 +1,121 @@
+@use '../_base/theme' with (
+    // Theme options
+    $dark: true,
+    $rounded-person-cards: true,
+
+    // Color palette: soft black surfaces and one brand blue
+    $background-default: #131313,
+    $background-paper: #1f1f1f,
+    $primary-main: #1f6bff,
+    $primary-dark: #155deb,
+    $primary-light: #5a9dff,
+    $primary-hover: rgba(31, 107, 255, 0.2),
+    $primary-contrastText: #fff,
+    $text-primary: #fff,
+    $text-secondary: #b5b5b5,
+    $action-focus: rgba(255, 255, 255, 0.14),
+    $action-hover: rgba(255, 255, 255, 0.08),
+    $divider: #333,
+
+    // Components
+    $appBar-defaultBg: #131313,
+    $appBar-transparentBg: transparent,
+    $filledInput-bg: #262626,
+    $filledInput-borderColor: #333,
+    $card-borderRadius: 0.375em,
+    $alert-infoFilledBg: #1f1f1f,
+    $alert-infoFilledColor: #fff,
+    $button-inheritContainedBg: #333,
+    $button-inheritContainedHoverBg: #444,
+    $snackbarContent-bg: #262626,
+    $snackbarContent-color: #fff,
+    $secondary-main: #5a9dff,
+    $secondary-contrastText: #131313,
+    $surface-overlay: #1f1f1f
+);
+
+// Blue used as text sits on near-black, so it takes the lighter blue (6.8:1) instead of the fill blue.
+.paper-icon-button-light:active:not(:disabled),
+.button-flat:hover,
+.button-link,
+.buttonActive,
+.upNextDialog-countdownText {
+    color: #5a9dff !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .paper-icon-button-light:hover:not(:disabled) {
+        color: #5a9dff;
+    }
+}
+
+/* Card background colours shown while artwork loads */
+.defaultCardBackground1 {
+    background-color: #1f1f1f;
+}
+
+.defaultCardBackground2 {
+    background-color: #262626;
+}
+
+.defaultCardBackground3 {
+    background-color: #2b2b2b;
+}
+
+.defaultCardBackground4 {
+    background-color: #222;
+}
+
+.defaultCardBackground5 {
+    background-color: #1a1a1a;
+}
+
+/* Detail ribbon on item details pages */
+.detailRibbon {
+    background: rgba(19, 19, 19, 0.85);
+
+    .layout-tv & {
+        background: none;
+    }
+}
+
+/* MUI text buttons and links that use the brand colour as text */
+.MuiButton-text.MuiButton-colorPrimary,
+.MuiIconButton-colorPrimary,
+.MuiLink-root {
+    color: #5a9dff;
+}
+
+/* Top bar over artwork: a soft fade until the page scrolls, then solid soft black */
+.MuiAppBar-colorTransparent {
+    background-image: linear-gradient(180deg, rgba(19, 19, 19, 0.9) 0%, rgba(19, 19, 19, 0) 100%);
+}
+
+/* Ajustes: the account name large, the options as rows on one soft panel */
+.userPreferencesPage .headerUsername {
+    font-size: 2em;
+    font-weight: 800;
+}
+
+.userPreferencesPage .verticalSection > .listItem-border {
+    background: #1f1f1f;
+    border-bottom: 1px solid #262626;
+}
+
+.userPreferencesPage .verticalSection > .sectionTitle + .listItem-border {
+    border-radius: 0.5em 0.5em 0 0;
+}
+
+.userPreferencesPage .verticalSection > .listItem-border:last-child {
+    border-bottom: 0;
+    border-radius: 0 0 0.5em 0.5em;
+}
+
+.userPreferencesPage .verticalSection > .listItem-border:hover,
+.userPreferencesPage .verticalSection > .listItem-border:focus-visible {
+    background: #262626;
+}
+
+.userPreferencesPage .listItemIcon-transparent {
+    color: #5a9dff;
+}

@@ -17,6 +17,9 @@ const transitionEndEventName = dom.whichTransitionEvent();
 function getHtml() {
     let html = '';
 
+    // Netfluis: a picture of the next episode beside the countdown.
+    html += '<div class="upNextDialog-still hide"><img alt=""></div>';
+
     html += '<div class="flex flex-direction-column flex-grow">';
 
     html += '<h2 class="upNextDialog-nextVideoText" style="margin:.25em 0;">&nbsp;</h2>';
@@ -88,6 +91,15 @@ function fillItem(item) {
     }
 
     elem.querySelector('.upNextDialog-title').innerText = title || '';
+
+    const still = elem.querySelector('.upNextDialog-still');
+    const tag = item.ImageTags?.Primary;
+    if (tag && item.ServerId) {
+        still.querySelector('img').src = ServerConnections.getApiClient(item.ServerId).getScaledImageUrl(item.Id, { type: 'Primary', tag, maxWidth: 400 });
+        still.classList.remove('hide');
+    } else {
+        still.classList.add('hide');
+    }
 
     instance.itemType = item.Type;
 

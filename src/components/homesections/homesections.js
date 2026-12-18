@@ -30,7 +30,7 @@ const MAX_SECTIONS = 10;
 const NETFLUIS_ROWS = [ 'nfGenres', 'nfAnime', 'nfCastellano', 'nfChildhood', 'nfSpanish', 'nfBecause', 'nfSagas', 'nfMyList' ];
 
 /**
- * Netfluis home order: Seguir viendo and Siguientes episodios lead, then the top 10, then Recién añadido,
+ * Netfluis home order: Seguir viendo and Siguientes episodios lead, then Recién añadido,
  * then the Netfluis rows. Any other section the person enabled (libraries, music, live TV) follows at the end,
  * so home screen settings keep working.
  */
@@ -45,7 +45,7 @@ function getSlotsHtml(sections) {
         else if (section === HomeSectionType.LatestMedia) latest.push(slot(index));
         else rest.push(slot(index));
     });
-    return lead.join('') + shelf('nfTop') + latest.join('') + NETFLUIS_ROWS.map(shelf).join('') + rest.join('');
+    return lead.join('') + latest.join('') + NETFLUIS_ROWS.map(shelf).join('') + rest.join('');
 }
 
 export function getDefaultSection(index) {

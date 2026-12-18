@@ -5,6 +5,8 @@ import { copy } from 'scripts/clipboard';
 import * as userSettings from 'scripts/settings/userSettings';
 import Dashboard from 'utils/dashboard';
 
+import { seriesTitles } from './prefs';
+
 import './board.scss';
 import './kit.scss';
 
@@ -430,8 +432,8 @@ export function streamLanguage(stream) {
     return languageName(stream.Language);
 }
 
-/** One card. kind: wide | poster | top | genre. */
-export function card(client, hover, item, kind, index, options = {}) {
+/** One card. kind: wide | poster | genre. */
+export function card(client, hover, item, kind, options = {}) {
     if (kind === 'genre') {
         const tile = el('a', 'c g');
         tile.href = '#/genre?id=' + item.Id + '&name=' + encodeURIComponent(item.Name);
@@ -451,15 +453,6 @@ export function card(client, hover, item, kind, index, options = {}) {
     }
     hover?.bind(link, item);
 
-    if (kind === 'top') {
-        link.className = 'c n' + (index === 9 ? ' x' : '');
-        link.appendChild(el('b', '', String(index + 1))).setAttribute('aria-hidden', 'true');
-        const frame = el('span');
-        frame.appendChild(img(poster(client, item)));
-        link.appendChild(frame);
-        return link;
-    }
-
     const wide = kind === 'wide';
     const percent = options.showProgress ? progress(item) : 0;
     link.className = 'c ' + (wide ? 'w' : 't') + (percent ? ' pr' : '');
@@ -467,6 +460,9 @@ export function card(client, hover, item, kind, index, options = {}) {
     if (percent) link.appendChild(bar(percent));
     const holder = el('div');
     holder.style.cssText = 'flex:none;min-width:0';
+    if (item.Type === 'Series' || item.Type === 'Episode') {
+        holder.classList.add(seriesTitles() ? 'showSeriesTitle' : 'hideSeriesTitle');
+    }
     holder.appendChild(link);
     const caption = el('div', 'cap ' + (wide ? 'w' : 't'), titleOf(item));
     caption.style.aspectRatio = 'auto';
@@ -491,8 +487,8 @@ export function fillRow(section, heading, items, kind, client, hover, options = 
             strip.scrollBy({ left: (side === 'l' ? -1 : 1) * (strip.clientWidth - 160), behavior: reduce ? 'auto' : 'smooth' });
         }));
     }
-    items.forEach((item, index) => {
-        strip.appendChild(card(client, hover, item, kind, index, options));
+    items.forEach(item => {
+        strip.appendChild(card(client, hover, item, kind, options));
     });
     section.appendChild(strip);
     return section;

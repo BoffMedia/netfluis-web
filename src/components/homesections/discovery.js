@@ -1,5 +1,6 @@
 import globalize from 'lib/globalize';
 import { appRouter } from 'components/router/appRouter';
+import { seriesTitles } from '../netfluis/prefs';
 import '../cardbuilder/preview';
 
 // Netfluis home rows. Each row fills its own <section class="nfShelf …"> slot, placed by homesections.js,
@@ -21,12 +22,12 @@ function element(parent, tag, className, text) {
 }
 
 /**
- * Draws a row. shape: 'wide' (16:9 artwork), 'poster' (2:3 cover) or 'ranked' (numbered poster).
+ * Draws a row. shape: 'wide' (16:9 artwork) or 'poster' (2:3 cover).
  * seeAll: optional link shown next to the heading.
  */
 function renderRail(section, items, heading, client, { shape = 'wide', seeAll } = {}) {
     if (!items.length || !section.parentNode) return;
-    const ranked = shape === 'ranked';
+    const showTitles = seriesTitles();
     const bar = element(section, 'div', 'nfRailHead padded-left padded-right');
     element(bar, 'h2', 'sectionTitle', heading);
     if (seeAll) {
@@ -54,11 +55,10 @@ function renderRail(section, items, heading, client, { shape = 'wide', seeAll } 
         observer.observe(rail);
         section.disconnectRail = () => observer.disconnect();
     }
-    items.forEach((item, index) => {
-        const tile = element(rail, 'article', 'nfTile' + (ranked ? ' nfRanked' : '') + (shape === 'poster' ? ' nfPoster' : ''));
+    items.forEach(item => {
+        const tile = element(rail, 'article', 'nfTile' + (shape === 'poster' ? ' nfPoster' : ''));
         tile.dataset.id = item.Id;
         tile.dataset.serverid = client.serverId();
-        if (ranked) element(tile, 'span', 'nfNumber', String(index + 1));
         const link = element(tile, 'button', 'nfCover');
         link.type = 'button';
         link.setAttribute('aria-label', item.Name);
@@ -73,8 +73,11 @@ function renderRail(section, items, heading, client, { shape = 'wide', seeAll } 
         } else {
             link.classList.add('nfNoArt');
         }
-        if (!ranked || !tag) element(link, 'span', 'nfCaption', item.Name);
-        if (ranked && item.CommunityRating) element(link, 'span', 'nfStars', '★ ' + item.CommunityRating.toFixed(1));
+        if (showTitles && item.Type === 'Series') {
+            element(tile, 'div', 'nfSeriesTitle', item.Name).setAttribute('aria-hidden', 'true');
+        } else {
+            element(link, 'span', 'nfCaption', item.Name);
+        }
         if (item.UserData?.PlayedPercentage) {
             const track = element(link, 'span', 'nfTileProgress');
             element(track, 'span', '').style.width = item.UserData.PlayedPercentage + '%';
@@ -111,13 +114,6 @@ export function loadDiscovery(parent, client, userId, userViews) {
         EnableTotalRecordCount: false, ImageTypeLimit: 1, EnableImageTypes: 'Primary,Backdrop'
     };
     const getItems = query => client.getItems(userId, { ...titles, ...query }).then(result => result.Items || []);
-
-    // Las 10 mejor valoradas
-    getItems({ SortBy: 'CommunityRating,SortName', SortOrder: 'Descending,Ascending', Limit: 40 })
-        .then(items => {
-            const rated = uniqueTitles(items.filter(item => item.CommunityRating > 0)).slice(0, 10);
-            renderRail(shelf('nfTop'), rated, globalize.translate('NetfluisTop10'), client, { shape: 'ranked' });
-        }).catch(warn('top 10'));
 
     loadGenres(shelf('nfGenres'), client, userId).catch(warn('genres'));
 

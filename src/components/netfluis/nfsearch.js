@@ -91,7 +91,7 @@ export function renderSearch(container, client, { query = '' }) {
         hover.close();
         genres.hidden = Boolean(text);
         clear(titleGrid);
-        for (const item of items) titleGrid.appendChild(card(client, hover, item, 'poster', 0));
+        for (const item of items) titleGrid.appendChild(card(client, hover, item, 'poster'));
         titles.hidden = !items.length;
         clear(episodeGrid);
         for (const episode of eps) {

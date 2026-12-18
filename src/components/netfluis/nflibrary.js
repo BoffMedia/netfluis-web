@@ -365,7 +365,7 @@ function browse(root, client, hover, scope, { withGenres, prefsKey }) {
     }
 
     function cover(item) {
-        const holder = card(client, state.select ? null : hover, item, 'poster', 0);
+        const holder = card(client, state.select ? null : hover, item, 'poster');
         const link = holder.querySelector('a');
         const caption = holder.querySelector('.cap');
         caption.className = 'cap';
@@ -373,7 +373,8 @@ function browse(root, client, hover, scope, { withGenres, prefsKey }) {
         if (item.ProductionYear) caption.appendChild(el('span', 'yy', String(item.ProductionYear)));
         if (!state.select) return holder;
         const picked = state.picked.has(item.Id);
-        holder.className = 'gx' + (picked ? ' y' : '');
+        holder.classList.add('gx');
+        holder.classList.toggle('y', picked);
         holder.style.cssText = '';
         link.setAttribute('aria-label', t(picked ? 'NetfluisUnselect' : 'NetfluisSelectItem', item.Name));
         if (picked) {
@@ -563,7 +564,7 @@ export function renderCollection(root, client, item, hover) {
         items = result.Items || [];
         summary();
         items.forEach((child, index) => {
-            const holder = card(client, hover, child, 'poster', index);
+            const holder = card(client, hover, child, 'poster');
             holder.style.cssText = '';
             const link = holder.querySelector('a');
             link.appendChild(el('span', 'nn num', String(index + 1)));
@@ -620,7 +621,7 @@ export function renderMyList(container, client) {
         clear(grid);
         const shown = all.filter(item => !kind || item.Type === kind);
         for (const item of shown) {
-            const holder = card(client, hover, item, 'poster', 0);
+            const holder = card(client, hover, item, 'poster');
             holder.style.cssText = '';
             const caption = holder.querySelector('.cap');
             caption.className = 'cap';

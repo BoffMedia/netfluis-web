@@ -165,3 +165,57 @@ body.nfPlayerNext .videoSubtitles {
     color: #fff;
     background: #262626;
 }
+
+// Override automatic captions on touch screens. The library's explicit title-and-year view still wins.
+.nfB .hideSeriesTitle .cap {
+    display: none;
+}
+
+.nfB .showSeriesTitle .cap {
+    display: block;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    padding-top: 7px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nfB.f-settings .seriesPreview {
+    background: #1e1e1e;
+    padding: 16px 20px 19px;
+    border-radius: 8px;
+    margin: 12px 0 8px;
+
+    .sm {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+
+    span { color: #85b3ff; }
+    &:not(.showSeriesTitle) .cap { display: none; }
+}
+
+.nfB.f-settings .seriesCovers {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+
+    > span { grid-column: 1 / -1; }
+
+    img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        border-radius: 5px;
+    }
+
+    @media (max-width: 600px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        > div:nth-child(n+3) { display: none; }
+    }
+}

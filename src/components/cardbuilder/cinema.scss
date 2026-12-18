@@ -69,36 +69,13 @@
         width: clamp(9.5em, 12.5vw, 15em);
         .nfCover { aspect-ratio: 2 / 3; }
     }
-    &.nfRanked {
-        width: clamp(12.8em, 17.6vw, 22em);
-        display: flex;
-        justify-content: flex-end;
-        align-items: flex-end;
-        container-type: inline-size;
-        .nfCover { width: 66%; aspect-ratio: 2 / 3; }
-    }
-    &.nfRanked:nth-child(10) { width: clamp(14em, 20vw, 25em); }
-    .nfNumber {
-        position: absolute;
-        left: 0;
-        bottom: .015em;
-        color: #131313;
-        font: 900 10em/.85 Figtree, Arial, sans-serif;
-        font-size: 104cqw;
-        -webkit-text-stroke: .016em #5a9dff;
-        letter-spacing: -.08em;
-    }
-    &.nfRanked:nth-child(10) .nfNumber { font-size: 55cqw; left: -.07em; letter-spacing: -.11em; }
-    &.nfRanked:nth-child(10) .nfCover { width: 58%; }
-    .nfStars {
-        position: absolute;
-        top: .55em;
-        inset-inline-start: .55em;
-        background: rgb(19 19 19 / 85%);
-        padding: .3em .55em;
-        border-radius: .28em;
-        font-size: .79em;
-        font-weight: 700;
+    .nfSeriesTitle {
+        color: #fff;
+        font-weight: 600;
+        padding-top: .5em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 }
 .card[data-type="Movie"], .card[data-type="Series"] {
@@ -318,7 +295,6 @@
 @media (max-width: 38em) {
     .nfShelf .nfScroll { display: none; }
     .nfTile { width: 65vw; }
-    .nfTile.nfRanked { width: 45vw; }
     .nfTile.nfPoster { width: 34vw; }
     .nfGenre { width: 55vw; }
 }

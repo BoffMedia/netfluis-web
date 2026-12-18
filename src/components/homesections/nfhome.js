@@ -5,7 +5,7 @@ import {
 import { homePrefs, NEVER_FORGET_DAYS } from 'components/netfluis/prefs';
 import * as userSettings from 'scripts/settings/userSettings';
 
-// Netfluis Inicio, built to the design board «Inicio» (Main.dc.html): a rotating hero, twelve rows,
+// Netfluis Inicio, built to the design board «Inicio» (Main.dc.html): a rotating hero, customizable rows,
 // a panel that grows from a cover on hover, and a footer. Class names follow the board.
 
 const ROTATE_MS = 9000;
@@ -75,11 +75,6 @@ export function renderHome(parent, client, userId) {
     })
         .then(result => row('nextUp', t('NetfluisNextEpisodes'), result.Items || [], 'wide', { playOnClick: true }))
         .catch(warn('next up'));
-
-    // Las 10 mejor valoradas
-    titles({ SortBy: 'CommunityRating,SortName', SortOrder: 'Descending,Ascending', Limit: 40 })
-        .then(items => row('top', t('NetfluisTop10'), uniqueTitles(items.filter(i => i.CommunityRating > 0)).slice(0, 10), 'top'))
-        .catch(warn('top 10'));
 
     // Recién añadido
     client.getCurrentUser()

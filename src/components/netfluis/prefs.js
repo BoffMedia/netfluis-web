@@ -1,9 +1,12 @@
-// Netfluis preferences that Jellyfin has no setting for. They live in this browser, per user,
-// next to the other netfluis.* keys.
+import * as userSettings from 'scripts/settings/userSettings';
+
+// Store the caption preference in the profile's display preferences.
+export const seriesTitles = () => userSettings.get('netfluis.seriesTitles') === 'true';
+export const setSeriesTitles = value => userSettings.set('netfluis.seriesTitles', String(value));
 
 /** Inicio rows in board order. */
 export const HOME_ROWS = [
-    'resume', 'nextUp', 'top', 'latest', 'genres', 'anime', 'castellano', 'childhood', 'spanish', 'because', 'collections', 'myList'
+    'resume', 'nextUp', 'latest', 'genres', 'anime', 'castellano', 'childhood', 'spanish', 'because', 'collections', 'myList'
 ];
 
 /** «Nunca» in «Olvidar lo que dejé a medias»: no date limit on Siguientes episodios. */

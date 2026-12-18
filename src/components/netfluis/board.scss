@@ -305,35 +305,6 @@
 .nfB .c.pr .cs {
     bottom:4px;
 }
-.nfB .n {
-    width:calc((100vw - 2*var(--p) - 48px)/4.6);
-    min-width:210px;
-    max-width:300px;
-    aspect-ratio:1/1;
-    display:flex;
-    background:#1f1f1f;
-}
-.nfB .n b {
-    flex:0 0 33.333%;
-    display:flex;
-    align-items:flex-end;
-    justify-content:center;
-    color:var(--ac);
-    font-weight:900;
-    font-size:clamp(64px,7.4vw,108px);
-    line-height:.8;
-    letter-spacing:-.07em;
-    padding:0 6px 12px 0;
-}
-.nfB .n>span {
-    flex:1;
-    position:relative;
-    display:block;
-}
-.nfB .n.x b {
-    letter-spacing:-.12em;
-    font-size:clamp(50px,5.6vw,82px);
-}
 .nfB .g {
     width:calc((100vw - 2*var(--p) - 48px)/5);
     min-width:210px;

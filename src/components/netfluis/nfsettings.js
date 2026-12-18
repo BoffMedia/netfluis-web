@@ -1,15 +1,16 @@
 import { MediaSegmentType } from '@jellyfin/sdk/lib/generated-client/models/media-segment-type';
 
 import { getId, getMediaSegmentAction } from 'apps/legacy/features/playback/utils/mediaSegmentSettings';
+import { getStyles } from 'components/subtitlesettings/subtitleappearancehelper';
 import layoutManager from 'components/layoutManager';
 import keyboardNavigation from 'scripts/keyboardNavigation';
 import appSettings from 'scripts/settings/appSettings';
 import * as userSettings from 'scripts/settings/userSettings';
 
-import { button, clear, dialog, el, footer, icon, iconButton, img, isSpanish, languageName, t, toast } from './kit';
+import { button, clear, dialog, el, footer, icon, iconButton, img, isSpanish, languageName, poster, t, toast } from './kit';
 import {
-    HOME_ROWS, NEVER_FORGET_DAYS, homePrefs, introEnabled, introSound, pictureClick, rememberedNames, setHomePrefs,
-    setIntroEnabled, setIntroSound, setNameRemembered, setPictureClick
+    HOME_ROWS, NEVER_FORGET_DAYS, homePrefs, introEnabled, introSound, pictureClick, rememberedNames, seriesTitles, setHomePrefs,
+    setIntroEnabled, setIntroSound, setNameRemembered, setPictureClick, setSeriesTitles
 } from './prefs';
 
 // Board «Ajustes» (and its Inicio, Perfil and Reproducción states): one page with six sections.
@@ -24,7 +25,7 @@ const LANGUAGES = [
     [ 'eng', 'NetfluisLangEnglish' ], [ 'OriginalLanguage', 'NetfluisLangOriginal' ], [ 'jpn', 'NetfluisLangJapanese' ]
 ];
 const HOME_NAMES = {
-    resume: 'NetfluisContinueWatching', nextUp: 'NetfluisNextEpisodes', top: 'NetfluisTop10', latest: 'NetfluisRecentlyAdded',
+    resume: 'NetfluisContinueWatching', nextUp: 'NetfluisNextEpisodes', latest: 'NetfluisRecentlyAdded',
     genres: 'Genres', anime: 'NetfluisAnime', castellano: 'NetfluisCastellano', childhood: 'NetfluisChildhood',
     spanish: 'NetfluisSpanishSeries', because: 'NetfluisBecauseRow', collections: 'Collections', myList: 'NetfluisMyList'
 };
@@ -275,6 +276,12 @@ export function renderSettings(container, client, { section }) {
                 + 'color:' + (isYellow() ? YELLOW : '#fff') + ';'
                 + 'background:' + (isBox() ? '#000' : 'transparent') + ';'
                 + 'text-shadow:' + (isBox() ? 'none' : SHADOW);
+            // Use the player's font stacks, keeping the preview's responsive sizes.
+            for (const style of getStyles(appearance(), true).text) {
+                if (style.name === 'font-family' || style.name === 'font-variant') {
+                    sample.style.setProperty(style.name, style.value);
+                }
+            }
         }
         drawPreview();
         look.append(
@@ -409,6 +416,43 @@ export function renderSettings(container, client, { section }) {
         return [ rows, content ];
     }
 
+    function seriesTitleControls() {
+        const preview = el('div', 'seriesPreview');
+        const status = el('span');
+        const previewHeading = el('div', 'sm mut', t('Preview'));
+        previewHeading.appendChild(status);
+        const covers = el('div', 'seriesCovers');
+        preview.append(previewHeading, covers);
+        const unavailable = () => {
+            clear(covers);
+            covers.appendChild(el('span', 'sm', t('NetfluisPreviewUnavailable')));
+        };
+        const update = enabled => {
+            preview.classList.toggle('showSeriesTitle', enabled);
+            status.textContent = t(enabled ? 'NetfluisWithTitles' : 'NetfluisWithoutTitles');
+        };
+        const enabled = seriesTitles();
+        update(enabled);
+        const toggle = check(t('NetfluisSeriesTitles'), t('NetfluisSeriesTitlesHelp'), enabled, value => {
+            setSeriesTitles(value);
+            update(value);
+            saved();
+        });
+        client.getItems(userId, {
+            IncludeItemTypes: 'Series', Recursive: true, ImageTypes: 'Primary', EnableImageTypes: 'Primary',
+            SortBy: 'Random', Limit: 4, EnableTotalRecordCount: false
+        }).then(result => {
+            if (!preview.isConnected) return;
+            for (const item of result.Items || []) {
+                const cover = el('div');
+                cover.append(img(poster(client, item)), el('div', 'cap', item.Name));
+                covers.appendChild(cover);
+            }
+            if (!covers.childElementCount) unavailable();
+        }).catch(unavailable);
+        return [ toggle, preview ];
+    }
+
     function screenSection() {
         const screen = group(t('NetfluisSettingsScreen'));
         const languageRow = el('div', 'rw');
@@ -445,6 +489,7 @@ export function renderSettings(container, client, { section }) {
                 userSettings.libraryPageSize(Number(value));
                 saved();
             }),
+            ...seriesTitleControls(),
             choose(t('NetfluisScreensaver'), null, [
                 [ 'backdropscreensaver', t('NetfluisScreensaverCovers') ], [ 'logoscreensaver', t('NetfluisScreensaverLogo') ], [ 'none', t('NetfluisNone') ]
             ], userSettings.screensaver() || 'none', value => {

@@ -1,6 +1,4 @@
 import Box from '@mui/material/Box';
-import { type Theme } from '@mui/material/styles';
-import useMediaQuery from '@mui/material/useMediaQuery';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import React, { FC, StrictMode, useCallback, useEffect, useState } from 'react';
@@ -8,20 +6,17 @@ import { Outlet, useLocation } from 'react-router-dom';
 
 import AppBody from 'components/AppBody';
 import OffsetAppBar from 'components/OffsetAppBar';
-import AppToolbar from 'components/toolbar/AppToolbar';
-import ServerButton from 'components/toolbar/ServerButton';
-import { DRAWER_WIDTH } from 'components/ResponsiveDrawer';
-import { appRouter } from 'components/router/appRouter';
 import ThemeCss from 'components/ThemeCss';
 import { useApi } from 'hooks/useApi';
 import { useLocale } from 'hooks/useLocale';
 
 import AppTabs from './components/AppTabs';
-import AppDrawer from './components/drawer/AppDrawer';
-import HelpButton from './components/toolbar/HelpButton';
+import { AdminHeader, AdminSide } from './components/netfluis/AdminChrome';
 import { DASHBOARD_APP_PATHS } from './routes/routes';
 
+import 'components/netfluis/board.scss';
 import './AppOverrides.scss';
+import './components/netfluis/admin.scss';
 
 export const Component: FC = () => {
     const [ isDrawerActive, setIsDrawerActive ] = useState(false);
@@ -29,14 +24,17 @@ export const Component: FC = () => {
     const { user } = useApi();
     const { dateFnsLocale } = useLocale();
 
-    const isMediumScreen = useMediaQuery((t: Theme) => t.breakpoints.up('md'));
     const isMetadataManager = location.pathname.startsWith(`/${DASHBOARD_APP_PATHS.MetadataManager}`);
     const isDrawerAvailable = Boolean(user) && !isMetadataManager;
     const isDrawerOpen = isDrawerActive && isDrawerAvailable;
 
     const onToggleDrawer = useCallback(() => {
-        setIsDrawerActive(!isDrawerActive);
-    }, [ isDrawerActive, setIsDrawerActive ]);
+        setIsDrawerActive(value => !value);
+    }, []);
+
+    const onCloseDrawer = useCallback(() => {
+        setIsDrawerActive(false);
+    }, []);
 
     // Update body class
     useEffect(() => {
@@ -46,6 +44,15 @@ export const Component: FC = () => {
             document.body.classList.remove('dashboardDocument');
         };
     }, []);
+
+    // The pages move right of the side menu only when there is one.
+    useEffect(() => {
+        document.body.classList.toggle('nfAdmWithMenu', isDrawerAvailable);
+
+        return () => {
+            document.body.classList.remove('nfAdmWithMenu');
+        };
+    }, [ isDrawerAvailable ]);
 
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={dateFnsLocale}>
@@ -57,46 +64,28 @@ export const Component: FC = () => {
                 }}
             >
                 <StrictMode>
-                    <OffsetAppBar
-                        dense
-                        sx={{
-                            width: {
-                                xs: '100%',
-                                md: isDrawerAvailable ? `calc(100% - ${DRAWER_WIDTH}px)` : '100%'
-                            },
-                            ml: {
-                                xs: 0,
-                                md: isDrawerAvailable ? DRAWER_WIDTH : 0
-                            }
-                        }}
-                    >
-                        <AppToolbar
-                            isBackButtonAvailable={appRouter.canGoBack()}
-                            isDrawerAvailable={!isMediumScreen && isDrawerAvailable}
-                            isDrawerOpen={isDrawerOpen}
-                            onDrawerButtonClick={onToggleDrawer}
-                            buttons={
-                                <HelpButton />
-                            }
-                            className='dashboard-appBar'
-                        >
-                            {isMetadataManager && (
-                                <ServerButton />
-                            )}
-
-                            <AppTabs isDrawerOpen={isDrawerOpen} />
-                        </AppToolbar>
+                    <OffsetAppBar className='nfAdmBar' elevation={0}>
+                        <div className='nfB f-admin'>
+                            <AdminHeader
+                                withMenu={isDrawerAvailable}
+                                open={isDrawerOpen}
+                                onToggle={onToggleDrawer}
+                                onClose={onCloseDrawer}
+                            />
+                        </div>
+                        <AppTabs isDrawerOpen={isDrawerOpen} />
                     </OffsetAppBar>
 
-                    {
-                        isDrawerAvailable && (
-                            <AppDrawer
+                    {isDrawerAvailable && (
+                        <div className='nfB f-admin nfAdmSide'>
+                            <AdminSide
+                                withMenu
                                 open={isDrawerOpen}
-                                onClose={onToggleDrawer}
-                                onOpen={onToggleDrawer}
+                                onToggle={onToggleDrawer}
+                                onClose={onCloseDrawer}
                             />
-                        )
-                    }
+                        </div>
+                    )}
                 </StrictMode>
 
                 <Box

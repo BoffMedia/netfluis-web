@@ -12,19 +12,22 @@ const getThemeUrl = (id: string) => `themes/${id}/theme.css`;;
 
 const DEFAULT_THEME_URL = getThemeUrl(getDefaultTheme().id);
 
+/** The administration is drawn in the Netfluis look whatever dashboard theme a profile once picked. */
+const DASHBOARD_THEME_ID = 'netfluis';
+
 const ThemeCss: FC<ThemeCssProps> = ({
     dashboard = false
 }) => {
-    const { theme, dashboardTheme } = useUserTheme();
+    const { theme } = useUserTheme();
     const [ themeUrl, setThemeUrl ] = useState(DEFAULT_THEME_URL);
 
     useEffect(() => {
-        const id = dashboard ? dashboardTheme : theme;
+        const id = dashboard ? DASHBOARD_THEME_ID : theme;
         if (id) {
             setThemeUrl(getThemeUrl(id));
             void themeManager.setTheme(id);
         }
-    }, [dashboard, dashboardTheme, theme]);
+    }, [dashboard, theme]);
 
     return (
         <link

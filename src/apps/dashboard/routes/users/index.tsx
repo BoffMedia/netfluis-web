@@ -1,190 +1,225 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import globalize from '../../../../lib/globalize';
-import confirm from '../../../../components/confirm/confirm';
-import UserCardBox from '../../../../components/dashboard/users/UserCardBox';
-import SectionTitleContainer from '../../../../elements/SectionTitleContainer';
-import '../../../../elements/emby-button/emby-button';
-import '../../../../elements/emby-button/paper-icon-button-light';
-import '../../../../components/cardbuilder/card.scss';
-import '../../../../components/indicators/indicators.scss';
-import '../../../../styles/flexstyles.scss';
-import Page from '../../../../components/Page';
-import { useLocation, useNavigate } from 'react-router-dom';
-import Toast from 'apps/dashboard/components/Toast';
-import { useUsers } from 'hooks/useUsers';
-import Loading from 'components/loading/LoadingComponent';
-import { useDeleteUser } from 'apps/dashboard/features/users/api/useDeleteUser';
-import dom from 'utils/dom';
-import { UserTab } from 'apps/dashboard/features/users/constants/userTab';
+import type { UserDto } from '@jellyfin/sdk/lib/generated-client/models/user-dto';
+import React, { type ChangeEvent, type MouseEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
-type MenuEntry = {
-    name?: string;
-    id?: string;
-    icon?: string;
+import Toast from 'apps/dashboard/components/Toast';
+import { AdminIcon } from 'apps/dashboard/components/netfluis/AdminIcon';
+import { formatCount, formatWhen, initialOf } from 'apps/dashboard/components/netfluis/adminFormat';
+import { useDeleteUser } from 'apps/dashboard/features/users/api/useDeleteUser';
+import { UserTab } from 'apps/dashboard/features/users/constants/userTab';
+import confirm from 'components/confirm/confirm';
+import Loading from 'components/loading/LoadingComponent';
+import Page from 'components/Page';
+import { useApi } from 'hooks/useApi';
+import { useUsers } from 'hooks/useUsers';
+import globalize from 'lib/globalize';
+
+const t = (key: string, ...args: (string | number)[]) => globalize.translate(key, ...args);
+
+const PAGE_SIZE = 25;
+const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+
+type Filter = 'all' | 'admins' | 'idle';
+
+const isIdle = (user: UserDto) => {
+    if (!user.LastActivityDate) return true;
+    return Date.now() - new Date(user.LastActivityDate).getTime() > YEAR_MS;
 };
 
+const PermissionBadge = ({ user }: { user: UserDto }) => {
+    if (user.Policy?.IsDisabled) return <span className='bd wn'>{t('NetfluisAdmBadgeDisabled')}</span>;
+    if (user.Policy?.IsAdministrator) return <span className='bd ac'>{t('NetfluisAdmBadgeAdmin')}</span>;
+    return <span className='bd'>{t('NetfluisAdmBadgeProfile')}</span>;
+};
+
+/** Usuarios, built to the design board «Administración, usuarios». */
 const UserProfiles = () => {
+    const { api } = useApi();
     const location = useLocation();
-    const [ isSettingsSavedToastOpen, setIsSettingsSavedToastOpen ] = useState(false);
-    const element = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
     const { data: users, isPending } = useUsers(undefined, { forceRefresh: true });
     const deleteUser = useDeleteUser();
-
-    const handleToastClose = useCallback(() => {
-        setIsSettingsSavedToastOpen(false);
-    }, []);
+    const [ isSavedToastOpen, setIsSavedToastOpen ] = useState(false);
+    const [ filter, setFilter ] = useState<Filter>('all');
+    const [ query, setQuery ] = useState('');
+    const [ shown, setShown ] = useState(PAGE_SIZE);
 
     useEffect(() => {
-        const page = element.current;
-
         if (location.state?.openSavedToast) {
-            setIsSettingsSavedToastOpen(true);
+            setIsSavedToastOpen(true);
             window.history.replaceState({}, '');
         }
+    }, [ location.state?.openSavedToast ]);
 
-        if (!page) {
-            console.error('Unexpected null reference');
-            return;
-        }
+    const closeToast = useCallback(() => setIsSavedToastOpen(false), []);
 
-        const showUserMenu = (elem: HTMLElement) => {
-            const card = dom.parentWithClass(elem, 'card');
-            const userId = card?.getAttribute('data-userid');
-            const username = card?.getAttribute('data-username');
+    const sorted = useMemo(() => [ ...(users || []) ].sort((a, b) => (
+        (b.LastActivityDate || '').localeCompare(a.LastActivityDate || '')
+    )), [ users ]);
 
-            if (!userId) {
-                console.error('Unexpected null user id');
-                return;
-            }
+    const visible = useMemo(() => {
+        const needle = query.trim().toLocaleLowerCase();
+        return sorted.filter(user => {
+            if (filter === 'admins' && !user.Policy?.IsAdministrator) return false;
+            if (filter === 'idle' && !isIdle(user)) return false;
+            return !needle || (user.Name || '').toLocaleLowerCase().includes(needle);
+        });
+    }, [ sorted, filter, query ]);
 
-            const menuItems: MenuEntry[] = [];
+    useEffect(() => {
+        setShown(PAGE_SIZE);
+    }, [ filter, query ]);
 
-            menuItems.push({
-                name: globalize.translate('ButtonEditUser'),
-                id: 'open',
-                icon: 'mode_edit'
-            });
-            menuItems.push({
-                name: globalize.translate('ButtonLibraryAccess'),
-                id: 'access',
-                icon: 'lock'
-            });
-            menuItems.push({
-                name: globalize.translate('ButtonParentalControl'),
-                id: 'parentalcontrol',
-                icon: 'person'
-            });
-            menuItems.push({
-                name: globalize.translate('Delete'),
-                id: 'delete',
-                icon: 'delete'
-            });
+    const adminCount = useMemo(() => (users || []).filter(user => user.Policy?.IsAdministrator).length, [ users ]);
 
-            import('../../../../components/actionSheet/actionSheet').then(({ default: actionsheet }) => {
-                actionsheet.show({
-                    items: menuItems,
-                    positionTo: card,
-                    callback: function (id: string) {
-                        switch (id) {
-                            case 'open':
-                                navigate(`/dashboard/users/${userId}/${UserTab.Profile}`);
-                                break;
+    const onFilter = useCallback((e: MouseEvent<HTMLButtonElement>) => {
+        setFilter(e.currentTarget.value as Filter);
+    }, []);
 
-                            case 'access':
-                                navigate(`/dashboard/users/${userId}/${UserTab.Access}`);
-                                break;
+    const onSearch = useCallback((e: ChangeEvent<HTMLInputElement>) => setQuery(e.target.value), []);
+    const showMore = useCallback(() => setShown(value => value + PAGE_SIZE), []);
 
-                            case 'parentalcontrol':
-                                navigate(`/dashboard/users/${userId}/${UserTab.ParentalControl}`);
-                                break;
+    const confirmDelete = useCallback((userId: string, username?: string) => {
+        confirm({
+            title: username ? t('DeleteName', username) : t('DeleteUser'),
+            text: t('DeleteUserConfirmation'),
+            confirmText: t('Delete'),
+            primary: 'delete'
+        }).then(() => {
+            deleteUser.mutate({ userId });
+        }).catch(() => {
+            // confirm dialog closed
+        });
+    }, [ deleteUser ]);
 
-                            case 'delete':
-                                confirmDeleteUser(userId, username);
-                        }
-                    }
-                }).catch(() => {
-                    // action sheet closed
-                });
-            }).catch(err => {
-                console.error('[userprofiles] failed to load action sheet', err);
-            });
-        };
+    const onMore = useCallback((e: MouseEvent<HTMLButtonElement>) => {
+        const button = e.currentTarget;
+        const userId = button.dataset.userid;
+        const username = button.dataset.username;
+        if (!userId) return;
 
-        const confirmDeleteUser = (id: string, username?: string | null) => {
-            const title = username ? globalize.translate('DeleteName', username) : globalize.translate('DeleteUser');
-            const text = globalize.translate('DeleteUserConfirmation');
+        const items = [
+            { name: t('ButtonLibraryAccess'), id: 'access', icon: 'lock' },
+            { name: t('ButtonParentalControl'), id: 'parentalcontrol', icon: 'person' },
+            { name: t('Delete'), id: 'delete', icon: 'delete' }
+        ];
 
-            confirm({
-                title,
-                text,
-                confirmText: globalize.translate('Delete'),
-                primary: 'delete'
-            }).then(function () {
-                deleteUser.mutate({
-                    userId: id
-                });
+        import('components/actionSheet/actionSheet').then(({ default: actionsheet }) => {
+            actionsheet.show({
+                items,
+                positionTo: button,
+                callback: (id: string) => {
+                    if (id === 'access') navigate(`/dashboard/users/${userId}/${UserTab.Access}`);
+                    if (id === 'parentalcontrol') navigate(`/dashboard/users/${userId}/${UserTab.ParentalControl}`);
+                    if (id === 'delete') confirmDelete(userId, username);
+                }
             }).catch(() => {
-                // confirm dialog closed
+                // action sheet closed
             });
-        };
-
-        const onPageClick = function (e: MouseEvent) {
-            const btnUserMenu = dom.parentWithClass(e.target as HTMLElement, 'btnUserMenu');
-
-            if (btnUserMenu) {
-                showUserMenu(btnUserMenu);
-            }
-        };
-
-        const onAddUserClick = function() {
-            navigate('/dashboard/users/add');
-        };
-
-        page.addEventListener('click', onPageClick);
-        (page.querySelector('#btnAddUser') as HTMLButtonElement).addEventListener('click', onAddUserClick);
-
-        return () => {
-            page.removeEventListener('click', onPageClick);
-            (page.querySelector('#btnAddUser') as HTMLButtonElement).removeEventListener('click', onAddUserClick);
-        };
-    }, [navigate, deleteUser, location.state?.openSavedToast]);
+        }).catch(err => {
+            console.error('[userprofiles] failed to load action sheet', err);
+        });
+    }, [ navigate, confirmDelete ]);
 
     if (isPending) {
         return <Loading />;
     }
 
+    const filters: { id: Filter, label: string }[] = [
+        { id: 'all', label: t('NetfluisAdmFilterAll') },
+        { id: 'admins', label: t('NetfluisAdmFilterAdmins') },
+        { id: 'idle', label: t('NetfluisAdmFilterIdle') }
+    ];
+
     return (
         <Page
             id='userProfilesPage'
             className='mainAnimatedPage type-interior userProfilesPage fullWidthContent'
-            title={globalize.translate('HeaderUsers')}
+            title={t('HeaderUsers')}
         >
             <Toast
-                open={isSettingsSavedToastOpen}
-                onClose={handleToastClose}
-                message={globalize.translate('SettingsSaved')}
+                open={isSavedToastOpen}
+                onClose={closeToast}
+                message={t('SettingsSaved')}
             />
-            <div ref={element} className='content-primary'>
-                <div className='verticalSection'>
-                    <SectionTitleContainer
-                        title={globalize.translate('HeaderUsers')}
-                        isBtnVisible={true}
-                        btnId='btnAddUser'
-                        btnClassName='fab submit sectionTitleButton'
-                        btnTitle='ButtonAddUser'
-                        btnIcon='add'
-                    />
+            <div className='content-primary nfB f-admin am'>
+                <div className='ph'>
+                    <div>
+                        <h1>{t('HeaderUsers')}</h1>
+                        <p className='mut num'>{t('NetfluisAdmUsersCount', formatCount(users?.length), formatCount(adminCount))}</p>
+                    </div>
+                    <Link className='b s go' to='/dashboard/users/add'><AdminIcon name='plus' />{t('ButtonAddUser')}</Link>
                 </div>
-
-                <div className='localUsers itemsContainer vertical-wrap'>
-                    {users?.map(user => {
-                        return <UserCardBox key={user.Id} user={user} />;
-                    })}
+                <div className='tbs'>
+                    <div className='chs' role='group' aria-label={t('NetfluisAdmShow')}>
+                        {filters.map(item => (
+                            <button key={item.id} type='button' className='ch' value={item.id} aria-pressed={filter === item.id} onClick={onFilter}>
+                                {item.label}
+                            </button>
+                        ))}
+                    </div>
+                    <label className='sr'>
+                        <span className='vh'>{t('NetfluisAdmSearchUsers')}</span>
+                        <input className='in' type='search' placeholder={t('NetfluisAdmSearchByName')} value={query} onChange={onSearch} />
+                    </label>
                 </div>
+                <div className='tb ox'>
+                    {visible.length ? (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope='col' style={{ width: '40%' }}>{t('NetfluisAdmColProfile')}</th>
+                                    <th scope='col' style={{ width: '20%' }}>{t('NetfluisAdmColPermissions')}</th>
+                                    <th scope='col' style={{ width: '25%' }}>{t('NetfluisAdmColLastSeen')}</th>
+                                    <th scope='col'><span className='vh'>{t('NetfluisAdmColActions')}</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {visible.slice(0, shown).map(user => (
+                                    <tr key={user.Id}>
+                                        <td className='c1'>
+                                            <span className='uw'>
+                                                <span className={'tl2' + (user.Policy?.IsAdministrator ? ' ac' : '')} aria-hidden='true'>
+                                                    {api && user.Id && user.PrimaryImageTag ?
+                                                        <img src={`${api.basePath}/Users/${user.Id}/Images/Primary?tag=${user.PrimaryImageTag}&width=64&quality=90`} alt='' /> :
+                                                        initialOf(user.Name)}
+                                                </span>
+                                                {user.Name}
+                                            </span>
+                                        </td>
+                                        <td className='c2'><PermissionBadge user={user} /></td>
+                                        <td className='c3'>{user.LastActivityDate ? formatWhen(user.LastActivityDate) : t('NetfluisAdmNeverSignedIn')}</td>
+                                        <td className='c4'>
+                                            <Link className='lk' to={`/dashboard/users/${user.Id}/${UserTab.Profile}`} aria-label={t('NetfluisAdmEditName', user.Name || '')}>
+                                                {t('NetfluisAdmEdit')}
+                                            </Link>
+                                            <button
+                                                type='button'
+                                                className='ib'
+                                                data-userid={user.Id}
+                                                data-username={user.Name || ''}
+                                                onClick={onMore}
+                                                aria-label={t('NetfluisAdmMoreFor', user.Name || '')}
+                                            >
+                                                <svg className='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 6h.01M12 12h.01M12 18h.01' /></svg>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    ) : <p className='em'>{t('NetfluisAdmNoMatch')}</p>}
+                </div>
+                {visible.length > 0 && (
+                    <div className='pgr'>
+                        <p className='mut num'>{t('NetfluisAdmShowing', formatCount(Math.min(shown, visible.length)), formatCount(visible.length))}</p>
+                        {shown < visible.length && (
+                            <button type='button' className='b s ln' onClick={showMore}>{t('NetfluisAdmShowMore')}</button>
+                        )}
+                    </div>
+                )}
             </div>
         </Page>
-
     );
 };
 

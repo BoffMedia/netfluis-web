@@ -1,292 +1,172 @@
-import parseISO from 'date-fns/parseISO';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { LogLevel } from '@jellyfin/sdk/lib/generated-client/models/log-level';
-import { SortOrder } from '@jellyfin/sdk/lib/generated-client/models/sort-order';
-import { useTheme } from '@mui/material/styles';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
-import { type MRT_ColumnDef, type MRT_Theme, type MRT_ColumnFiltersState, type MRT_SortingState, useMaterialReactTable } from 'material-react-table';
-import DateTimeCell from 'apps/dashboard/components/table/DateTimeCell';
-import TablePage, { DEFAULT_TABLE_OPTIONS } from 'apps/dashboard/components/table/TablePage';
-import { useLogEntries } from 'apps/dashboard/features/activity/api/useLogEntries';
-import ActionsCell from 'apps/dashboard/features/activity/components/ActionsCell';
-import LogLevelCell from 'apps/dashboard/features/activity/components/LogLevelCell';
-import OverviewCell from 'apps/dashboard/features/activity/components/OverviewCell';
-import UserAvatarButton from 'apps/dashboard/components/UserAvatarButton';
-import type { ActivityLogEntryCell } from 'apps/dashboard/features/activity/types/ActivityLogEntryCell';
-import { type UsersRecords, useUsersDetails } from 'hooks/useUsers';
-import globalize from 'lib/globalize';
 import type { ActivityLogEntry } from '@jellyfin/sdk/lib/generated-client/models/activity-log-entry';
-import { ActivityLogSortBy } from '@jellyfin/sdk/lib/generated-client/models/activity-log-sort-by';
+import { LogLevel } from '@jellyfin/sdk/lib/generated-client/models/log-level';
+import React, { type ChangeEvent, type MouseEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+
+import { AdminIcon } from 'apps/dashboard/components/netfluis/AdminIcon';
+import { formatCount, formatWhen, initialOf } from 'apps/dashboard/components/netfluis/adminFormat';
+import { useLogEntries } from 'apps/dashboard/features/activity/api/useLogEntries';
+import Page from 'components/Page';
+import { useApi } from 'hooks/useApi';
+import { useUsersDetails } from 'hooks/useUsers';
+import globalize from 'lib/globalize';
 import { toBoolean } from 'utils/string';
-import { useSearchParams } from 'react-router-dom';
 
-const DEFAULT_PAGE_SIZE = 25;
+const t = (key: string, ...args: (string | number)[]) => globalize.translate(key, ...args);
 
-const enum ActivityView {
-    All = 'All',
-    User = 'User',
-    System = 'System'
-}
-
+const PAGE_SIZE = 25;
+const SEARCH_DELAY_MS = 300;
 const VIEW_PARAM = 'useractivity';
 
-const getActivityView = (param: string | null) => {
-    if (param === null) return ActivityView.All;
-    if (toBoolean(param)) return ActivityView.User;
-    return ActivityView.System;
+type View = 'all' | 'people' | 'system';
+
+const viewOf = (param: string | null): View => {
+    if (param === null) return 'all';
+    return toBoolean(param) ? 'people' : 'system';
 };
 
-const getUserCell = (users: UsersRecords) => function UserCell({ row }: ActivityLogEntryCell) {
-    return (
-        <UserAvatarButton user={row.original.UserId && users[row.original.UserId] || undefined} />
-    );
+const LEVEL_CLASS: Partial<Record<LogLevel, string>> = {
+    [LogLevel.Warning]: ' wn',
+    [LogLevel.Error]: ' er',
+    [LogLevel.Critical]: ' er'
 };
 
+/** Actividad, built to the design board «Administración, actividad». */
 export const Component = () => {
+    const { api } = useApi();
     const [ searchParams, setSearchParams ] = useSearchParams();
-    const [ columnFilters, setColumnFilters ] = useState<MRT_ColumnFiltersState>([]);
-    const [ activityView, setActivityView ] = useState(
-        getActivityView(searchParams.get(VIEW_PARAM)));
-
-    const [ sorting, setSorting ] = useState<MRT_SortingState>([{ id: 'Date', desc: true }]);
-
-    const [ pagination, setPagination ] = useState({
-        pageIndex: 0,
-        pageSize: DEFAULT_PAGE_SIZE
-    });
-
-    const {
-        usersById: users,
-        names: userNames,
-        isLoading: isUsersLoading,
-        isError: isUsersError
-    } = useUsersDetails();
-
-    const theme = useTheme();
-
-    const UserCell = getUserCell(users);
-
-    const activityParams = useMemo(() => {
-        const getFilter = (id: string) => columnFilters.find(f => f.id === id)?.value;
-        const sortFields: ActivityLogSortBy[] = [];
-        const sortOrders: SortOrder[] = [];
-
-        const mapSortField = (id: string): ActivityLogSortBy => {
-            switch (id) {
-                case 'Date': return ActivityLogSortBy.DateCreated;
-                case 'Severity': return ActivityLogSortBy.LogSeverity;
-                case 'Name': return ActivityLogSortBy.Name;
-                case 'Type': return ActivityLogSortBy.Type;
-                case 'Overview': return ActivityLogSortBy.ShortOverview;
-                case 'User': return ActivityLogSortBy.Username;
-                default: return ActivityLogSortBy.DateCreated;
-            }
-        };
-
-        if (sorting.length === 0) {
-            sortFields.push(ActivityLogSortBy.DateCreated);
-            sortOrders.push(SortOrder.Descending);
-        } else {
-            sorting.forEach(sort => {
-                sortFields.push(mapSortField(sort.id));
-                sortOrders.push(sort.desc ? SortOrder.Descending : SortOrder.Ascending);
-            });
-        }
-
-        return {
-            startIndex: pagination.pageIndex * pagination.pageSize,
-            limit: pagination.pageSize,
-            hasUserId: activityView !== ActivityView.All ? activityView === ActivityView.User : undefined,
-
-            name: getFilter('Name') as string || undefined,
-            type: getFilter('Type') as string || undefined,
-            shortOverview: getFilter('Overview') as string || undefined,
-            username: getFilter('User') as string || undefined,
-            severity: getFilter('Severity') as LogLevel || undefined,
-            minDate: (getFilter('Date') as string[] | undefined)?.[0] ?? undefined,
-            maxDate: (getFilter('Date') as string[] | undefined)?.[1] ?? undefined,
-            sortBy: sortFields,
-            sortOrder: sortOrders
-        };
-    }, [ pagination, columnFilters, sorting, activityView ]);
-
-    const {
-        data,
-        isLoading: isLogEntriesLoading,
-        isError: isLogEntriesError
-    } = useLogEntries(activityParams);
-    const logEntries = useMemo(() => (
-        data?.Items || []
-    ), [ data ]);
-    const rowCount = useMemo(() => (
-        data?.TotalRecordCount || 0
-    ), [ data ]);
-
-    const isLoading = isUsersLoading || isLogEntriesLoading;
-
-    const userColumn: MRT_ColumnDef<ActivityLogEntry>[] = useMemo(() =>
-        (activityView === ActivityView.System) ? [] : [{
-            id: 'User',
-            accessorFn: row => row.UserId && users[row.UserId]?.Name,
-            header: globalize.translate('LabelUser'),
-            size: 100,
-            Cell: UserCell,
-            enableResizing: false,
-            muiTableBodyCellProps: {
-                align: 'center'
-            },
-            filterVariant: 'select',
-            filterSelectOptions: userNames
-        }], [ activityView, userNames, users, UserCell ]);
-
-    const columns = useMemo<MRT_ColumnDef<ActivityLogEntry>[]>(() => [
-        {
-            id: 'Date',
-            accessorFn: row => row.Date ? parseISO(row.Date) : undefined,
-            header: globalize.translate('LabelTime'),
-            size: 160,
-            Cell: DateTimeCell,
-            filterVariant: 'datetime-range',
-            grow: true,
-            maxSize: 320
-        },
-        {
-            accessorKey: 'Severity',
-            header: globalize.translate('LabelLevel'),
-            size: 90,
-            Cell: LogLevelCell,
-            enableResizing: false,
-            muiTableBodyCellProps: {
-                align: 'center'
-            },
-            filterVariant: 'select',
-            filterSelectOptions: Object.values(LogLevel).map(level => ({
-                text: globalize.translate(`LogLevel.${level}`),
-                value: level
-            }))
-        },
-        ...userColumn,
-        {
-            accessorKey: 'Name',
-            header: globalize.translate('LabelName'),
-            size: 270,
-            grow: true
-        },
-        {
-            id: 'Overview',
-            accessorFn: row => row.ShortOverview || row.Overview,
-            header: globalize.translate('LabelOverview'),
-            size: 170,
-            Cell: OverviewCell,
-            grow: true,
-            maxSize: 220
-        },
-        {
-            accessorKey: 'Type',
-            header: globalize.translate('LabelType'),
-            size: 150,
-            grow: true,
-            maxSize: 220
-        },
-        {
-            id: 'Actions',
-            accessorFn: row => row.ItemId,
-            header: '',
-            size: 60,
-            Cell: ActionsCell,
-            enableColumnActions: false,
-            enableColumnFilter: false,
-            enableResizing: false,
-            enableSorting: false
-        }
-    ], [ userColumn ]);
-
-    const onViewChange = useCallback((_e: React.MouseEvent<HTMLElement, MouseEvent>, newView: ActivityView | null) => {
-        if (newView !== null) {
-            setActivityView(newView);
-        }
-    }, []);
+    const view = viewOf(searchParams.get(VIEW_PARAM));
+    const [ page, setPage ] = useState(0);
+    const [ query, setQuery ] = useState('');
+    const [ name, setName ] = useState('');
+    const { usersById } = useUsersDetails();
 
     useEffect(() => {
-        const currentViewParam = getActivityView(searchParams.get(VIEW_PARAM));
-        if (currentViewParam !== activityView) {
-            if (activityView === ActivityView.All) {
-                searchParams.delete(VIEW_PARAM);
-            } else {
-                searchParams.set(VIEW_PARAM, `${activityView === ActivityView.User}`);
-            }
-            setSearchParams(searchParams);
-        }
-    }, [ activityView, searchParams, setSearchParams ]);
+        const timer = setTimeout(() => setName(query.trim()), SEARCH_DELAY_MS);
+        return () => clearTimeout(timer);
+    }, [ query ]);
 
-    // NOTE: We need to provide a custom theme due to a MRT bug causing the initial theme to always be used
-    // https://github.com/KevinVandy/material-react-table/issues/1429
-    const mrtTheme = useMemo<Partial<MRT_Theme>>(() => ({
-        baseBackgroundColor: theme.palette.background.paper
-    }), [ theme ]);
+    useEffect(() => {
+        setPage(0);
+    }, [ view, name ]);
 
-    const table = useMaterialReactTable({
-        ...DEFAULT_TABLE_OPTIONS,
-        mrtTheme,
-
-        columns,
-        data: logEntries,
-
-        // State
-        initialState: {
-            density: 'compact',
-            showColumnFilters:  false
-        },
-        state: {
-            isLoading,
-            columnFilters,
-            pagination,
-            sorting
-        },
-
-        manualFiltering: true,
-        manualSorting: true,
-        onColumnFiltersChange: setColumnFilters,
-        onSortingChange: setSorting,
-        enableMultiSort: true,
-        enableGlobalFilter: false,
-
-        // Server pagination
-        manualPagination: true,
-        onPaginationChange: setPagination,
-        rowCount,
-
-        // Custom toolbar contents
-        renderTopToolbarCustomActions: () => (
-            <ToggleButtonGroup
-                size='small'
-                value={activityView}
-                onChange={onViewChange}
-                exclusive
-            >
-                <ToggleButton value={ActivityView.All}>
-                    {globalize.translate('All')}
-                </ToggleButton>
-                <ToggleButton value={ActivityView.User}>
-                    {globalize.translate('LabelUser')}
-                </ToggleButton>
-                <ToggleButton value={ActivityView.System}>
-                    {globalize.translate('LabelSystem')}
-                </ToggleButton>
-            </ToggleButtonGroup>
-        )
+    const { data: everything } = useLogEntries({ startIndex: 0, limit: 1 });
+    const { data, isPending } = useLogEntries({
+        startIndex: page * PAGE_SIZE,
+        limit: PAGE_SIZE,
+        hasUserId: view === 'all' ? undefined : view === 'people',
+        name: name || undefined
     });
 
+    const total = data?.TotalRecordCount || 0;
+    const first = total ? page * PAGE_SIZE + 1 : 0;
+    const last = Math.min(total, (page + 1) * PAGE_SIZE);
+
+    const onView = useCallback((e: MouseEvent<HTMLButtonElement>) => {
+        const next = e.currentTarget.value as View;
+        if (next === 'all') searchParams.delete(VIEW_PARAM);
+        else searchParams.set(VIEW_PARAM, `${next === 'people'}`);
+        setSearchParams(searchParams);
+    }, [ searchParams, setSearchParams ]);
+
+    const onSearch = useCallback((e: ChangeEvent<HTMLInputElement>) => setQuery(e.target.value), []);
+    const newer = useCallback(() => setPage(value => Math.max(0, value - 1)), []);
+    const older = useCallback(() => setPage(value => value + 1), []);
+
+    const views = useMemo<{ id: View, label: string }[]>(() => [
+        { id: 'all', label: t('NetfluisAdmAll') },
+        { id: 'people', label: t('NetfluisAdmFromProfiles') },
+        { id: 'system', label: t('NetfluisAdmFromSystem') }
+    ], []);
+
+    const who = (entry: ActivityLogEntry) => {
+        const user = entry.UserId ? usersById[entry.UserId] : undefined;
+        if (!user) return <span className='mut'>{t('NetfluisAdmSystem')}</span>;
+        return (
+            <span className='uw'>
+                <span className='tl2 ac' aria-hidden='true'>
+                    {api && user.Id && user.PrimaryImageTag ?
+                        <img src={`${api.basePath}/Users/${user.Id}/Images/Primary?tag=${user.PrimaryImageTag}&width=64&quality=90`} alt='' /> :
+                        initialOf(user.Name)}
+                </span>
+                {user.Name}
+            </span>
+        );
+    };
+
     return (
-        <TablePage
+        <Page
             id='serverActivityPage'
-            title={globalize.translate('HeaderActivity')}
+            title={t('HeaderActivity')}
             className='mainAnimatedPage type-interior'
-            table={table}
-            isError={isUsersError || isLogEntriesError}
-            errorMessage={globalize.translate('ActivitiesLoadError')}
-        />
+        >
+            <div className='content-primary nfB f-admin am'>
+                <div className='ph'>
+                    <div>
+                        <h1>{t('HeaderActivity')}</h1>
+                        <p className='mut num'>{everything ? t('NetfluisAdmEventsSaved', formatCount(everything.TotalRecordCount)) : '\u00a0'}</p>
+                    </div>
+                </div>
+                <div className='tbs'>
+                    <div className='chs' role='group' aria-label={t('NetfluisAdmShow')}>
+                        {views.map(item => (
+                            <button key={item.id} type='button' className='ch' value={item.id} aria-pressed={view === item.id} onClick={onView}>
+                                {item.label}
+                            </button>
+                        ))}
+                    </div>
+                    <label className='sr'>
+                        <span className='vh'>{t('NetfluisAdmSearchActivity')}</span>
+                        <input className='in' type='search' placeholder={t('Search')} value={query} onChange={onSearch} />
+                    </label>
+                </div>
+                <div className='tb ox'>
+                    {data?.Items?.length ? (
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope='col' style={{ width: '44%' }}>{t('NetfluisAdmColEvent')}</th>
+                                    <th scope='col' style={{ width: '20%' }}>{t('NetfluisAdmColWho')}</th>
+                                    <th scope='col' style={{ width: '18%' }}>{t('NetfluisAdmColWhen')}</th>
+                                    <th scope='col'>{t('NetfluisAdmColLevel')}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {data.Items.map(entry => {
+                                    const level = entry.Severity || LogLevel.Information;
+                                    return (
+                                        <tr key={entry.Id}>
+                                            <td className='c1'>
+                                                {entry.ItemId ?
+                                                    <Link to={`/details?id=${entry.ItemId}`}><b>{entry.Name}</b></Link> :
+                                                    <b>{entry.Name}</b>}
+                                                {entry.ShortOverview ? <p className='sm mut'>{entry.ShortOverview}</p> : null}
+                                            </td>
+                                            <td className='c2'>{who(entry)}</td>
+                                            <td className='c3 num'>{formatWhen(entry.Date)}</td>
+                                            <td className='c4'><span className={'bd' + (LEVEL_CLASS[level] || '')}>{t(`LogLevel.${level}`)}</span></td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    ) : <p className='em'>{isPending ? '\u00a0' : t('NetfluisAdmNoEvents')}</p>}
+                </div>
+                {total > 0 && (
+                    <div className='pgr'>
+                        <p className='mut num'>{t('NetfluisAdmRange', formatCount(first), formatCount(last), formatCount(total))}</p>
+                        <div>
+                            <button type='button' className='b s ln' onClick={newer} disabled={page === 0}>
+                                <AdminIcon name='left' />{t('NetfluisAdmPrevPage')}
+                            </button>
+                            <button type='button' className='b s ln' onClick={older} disabled={last >= total}>
+                                {t('NetfluisAdmNextPage')}<AdminIcon name='right' />
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </Page>
     );
 };
 

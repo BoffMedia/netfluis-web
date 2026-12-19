@@ -140,7 +140,10 @@ export const Component = () => {
                 ) : (
                     <Form method='POST'>
                         <Stack spacing={3}>
-                            <Typography variant='h1'>{globalize.translate('Settings')}</Typography>
+                            <Box>
+                                <Typography variant='h1'>{globalize.translate('General')}</Typography>
+                                <Typography color='text.secondary' sx={{ mt: 1 }}>{globalize.translate('NetfluisAdmGeneralSub')}</Typography>
+                            </Box>
 
                             {!isSubmitting && actionData?.isSaved && (
                                 <Alert severity='success'>

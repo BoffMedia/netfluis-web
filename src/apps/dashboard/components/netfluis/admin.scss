@@ -1,0 +1,1005 @@
+// Netfluis administration, built to the design boards «Administración» (Admin, AdminAjustes, AdminUsuarios,
+// AdminActividad, AdminMovil). First the frame (top bar and side menu), then the boards' panels and lists for the
+// screens drawn in board markup, then the board look for the MUI and legacy controls every other admin page uses.
+// The boards' rules stay in the boards' order, so a later, plainer selector may follow a more specific one.
+/* stylelint-disable no-descending-specificity */
+.nfAdmBar.MuiAppBar-root {
+    background: #131313;
+    background-image: none;
+    color: #fff;
+    box-shadow: none;
+    border-bottom: 1px solid #262626;
+}
+
+.nfAdmBar .nfB {
+    background: none;
+}
+
+.nfB.f-admin .ah {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 var(--p);
+}
+
+.nfB.f-admin .wm {
+    display: flex;
+    height: 44px;
+    align-items: center;
+    margin-right: 18px;
+}
+
+.nfB.f-admin .wm svg {
+    height: 26px;
+    width: auto;
+    fill: var(--ac);
+}
+
+.nfB.f-admin .tl {
+    font-weight: 700;
+    color: #b5b5b5;
+    padding-left: 18px;
+    border-left: 1px solid #3a3a3a;
+    margin-right: auto;
+    line-height: 28px;
+}
+
+.nfB.f-admin .ah .lk {
+    margin-right: 8px;
+    font-size: 15px;
+}
+
+.nfB.f-admin .ah .mb {
+    display: none;
+}
+
+.nfB.f-admin .me {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: var(--ac);
+    color: #fff;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+.nfB.f-admin .me img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.nfAdmSide.nfB {
+    position: static;
+    background: none;
+}
+
+.nfB.f-admin .sb {
+    position: fixed;
+    z-index: 50;
+    left: 0;
+    top: var(--nf-appbar-height, 77px);
+    bottom: 0;
+    width: 268px;
+    overflow: auto;
+    padding: 10px 14px 40px;
+    border-right: 1px solid #222;
+    background: #131313;
+    scrollbar-width: thin;
+}
+
+.nfB.f-admin .sb h2 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #999;
+    margin: 20px 12px 6px;
+    letter-spacing: 0.01em;
+}
+
+.nfB.f-admin .sb a {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 15px;
+    color: #cfcfcf;
+}
+
+.nfB.f-admin .sb a:hover {
+    background: #1f1f1f;
+    color: #fff;
+}
+
+.nfB.f-admin .sb a[aria-current=page] {
+    background: #262626;
+    color: #fff;
+    font-weight: 700;
+}
+
+.nfB.f-admin .sb .ic {
+    width: 20px;
+    height: 20px;
+    color: #999;
+}
+
+.nfB.f-admin .sb a[aria-current=page] .ic {
+    color: var(--at);
+}
+
+.nfB.f-admin .scr {
+    z-index: 49;
+}
+
+@media (min-width: 901px) {
+    .nfB.f-admin .scr {
+        display: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .nfB.f-admin .ah {
+        height: 64px;
+    }
+
+    .nfB.f-admin .ah .mb {
+        display: inline-flex;
+        margin-right: 4px;
+    }
+
+    .nfB.f-admin .tl {
+        display: none;
+    }
+
+    .nfB.f-admin .ah .lk {
+        display: none;
+    }
+
+    .nfB.f-admin .wm {
+        margin-right: auto;
+    }
+
+    .nfB.f-admin .wm svg {
+        height: 22px;
+    }
+
+    .nfB.f-admin .sb {
+        display: none;
+    }
+
+    .nfB.f-admin .sb.op {
+        display: block;
+        width: min(320px, 86vw);
+        background: #181818;
+        border-right: 0;
+        box-shadow: 0 18px 50px #000c;
+    }
+}
+// Page area: the boards' main column.
+.dashboardDocument .mainAnimatedPage {
+    font-family: Figtree, 'Segoe UI', system-ui, sans-serif;
+    color: #fff;
+}
+
+.dashboardDocument .mainAnimatedPage .content-primary {
+    box-sizing: border-box;
+    max-width: 1300px;
+    padding: 34px clamp(20px, 3.4vw, 52px) 80px !important;
+}
+
+@media (max-width: 900px) {
+    .dashboardDocument .mainAnimatedPage .content-primary {
+        padding-top: 24px !important;
+    }
+}
+// Screens drawn in board markup (Panel de control, Usuarios, Actividad).
+.nfB.f-admin.am {
+    background: none;
+}
+
+.nfB.f-admin .ph {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px 24px;
+    margin-bottom: 26px;
+}
+
+.nfB.f-admin .ph > div:first-child {
+    flex: 1 1 360px;
+}
+
+.nfB.f-admin .ph h1 {
+    font-size: clamp(32px, 3.2vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+}
+
+.nfB.f-admin .ph p {
+    margin-top: 8px;
+}
+
+.nfB.f-admin .pn {
+    background: #1f1f1f;
+    border-radius: 10px;
+    padding: 20px 22px;
+}
+
+.nfB.f-admin .pn + .pn {
+    margin-top: 16px;
+}
+
+.nfB.f-admin .pt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+    min-height: 44px;
+}
+
+.nfB.f-admin .pt h2 {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+}
+
+.nfB.f-admin .pt .lk {
+    font-size: 15px;
+    color: #d0d0d0;
+}
+
+.nfB.f-admin .kp {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.nfB.f-admin .kp a {
+    background: #1f1f1f;
+    border-radius: 10px;
+    padding: 16px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: background 0.2s;
+}
+
+.nfB.f-admin .kp a:hover {
+    background: #262626;
+}
+
+.nfB.f-admin .kp span {
+    color: #b5b5b5;
+    font-weight: 600;
+}
+
+.nfB.f-admin .kp b {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+
+.nfB.f-admin .g2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.nfB.f-admin .li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: center;
+    padding: 11px 0;
+    border-top: 1px solid #2c2c2c;
+}
+
+.nfB.f-admin .pt + .li,
+.nfB.f-admin .li:first-child {
+    border-top: 0;
+}
+
+.nfB.f-admin .li p {
+    overflow-wrap: anywhere;
+}
+
+.nfB.f-admin .li .t1 {
+    font-weight: 700;
+}
+
+.nfB.f-admin .li .t2 {
+    font-size: 14px;
+    color: #b5b5b5;
+}
+
+.nfB.f-admin .li time {
+    font-size: 14px;
+    color: #b5b5b5;
+    white-space: nowrap;
+}
+
+.nfB.f-admin .tl2 {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    background: #2e2e2e;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    flex: none;
+    overflow: hidden;
+}
+
+.nfB.f-admin .tl2.ac {
+    background: var(--ac);
+}
+
+.nfB.f-admin .tl2 .ic {
+    width: 20px;
+    height: 20px;
+}
+
+.nfB.f-admin .tl2 img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.nfB.f-admin .dkr {
+    padding: 12px 0;
+}
+
+.nfB.f-admin .dkr + .dkr {
+    border-top: 1px solid #2c2c2c;
+}
+
+.nfB.f-admin .dkr .r1 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 14px;
+    align-items: baseline;
+    margin-bottom: 10px;
+}
+
+.nfB.f-admin .dk {
+    height: 10px;
+    border-radius: 2px;
+    background: #3a3a3a;
+    overflow: hidden;
+}
+
+.nfB.f-admin .dk i {
+    display: block;
+    height: 100%;
+    background: var(--ac);
+}
+
+.nfB.f-admin .dk.hi i {
+    background: #f5a524;
+}
+
+.nfB.f-admin .bd {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: #2e2e2e;
+    color: #d6d6d6;
+    white-space: nowrap;
+}
+
+.nfB.f-admin .bd .ic {
+    width: 14px;
+    height: 14px;
+}
+
+.nfB.f-admin .bd.ac {
+    background: #1f3a6e;
+    color: #cfe0ff;
+}
+
+.nfB.f-admin .bd.wn {
+    background: #47360f;
+    color: #ffd98a;
+}
+
+.nfB.f-admin .bd.ok {
+    background: #173b26;
+    color: #aeebc4;
+}
+
+.nfB.f-admin .bd.er {
+    background: #4a1f22;
+    color: #ffb3b6;
+}
+
+.nfB.f-admin .tbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.nfB.f-admin .tbs .sr {
+    flex: 0 1 320px;
+    margin-left: auto;
+}
+
+.nfB.f-admin .tb {
+    background: #1f1f1f;
+    border-radius: 10px;
+    padding: 4px 22px 6px;
+    overflow-x: auto;
+}
+
+.nfB.f-admin .tb table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 640px;
+}
+
+.nfB.f-admin .tb th {
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    color: #b5b5b5;
+    padding: 14px 14px 10px 0;
+    border-bottom: 1px solid #5e5e69;
+}
+
+.nfB.f-admin .tb td {
+    padding: 11px 14px 11px 0;
+    border-bottom: 1px solid #333;
+    vertical-align: middle;
+}
+
+.nfB.f-admin .tb tr:last-child td {
+    border-bottom: 0;
+}
+
+.nfB.f-admin .tb td .tl2 {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+}
+
+.nfB.f-admin .tb .c4 {
+    text-align: right;
+    padding-right: 0;
+    white-space: nowrap;
+}
+
+.nfB.f-admin .uw {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+}
+
+.nfB.f-admin .pgr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+}
+
+.nfB.f-admin .pgr > div {
+    display: flex;
+    gap: 8px;
+}
+
+.nfB.f-admin .em {
+    padding: 28px 0;
+    color: #b5b5b5;
+}
+
+@media (max-width: 1080px) {
+    .nfB.f-admin .kp {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .nfB.f-admin .g2 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .nfB.f-admin .pn {
+        padding: 16px;
+    }
+
+    .nfB.f-admin .tb {
+        padding: 4px 16px;
+    }
+}
+
+@media (max-width: 860px) {
+    .nfB.f-admin .tb table,
+    .nfB.f-admin .tb tbody {
+        display: block;
+        min-width: 0;
+    }
+
+    .nfB.f-admin .tb thead {
+        display: none;
+    }
+
+    .nfB.f-admin .tb tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #333;
+    }
+
+    .nfB.f-admin .tb tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .nfB.f-admin .tb td {
+        padding: 0;
+        border: 0;
+    }
+
+    .nfB.f-admin .tb td.c1 {
+        grid-column: 1/-1;
+    }
+
+    .nfB.f-admin .tb td.c3 {
+        color: #b5b5b5;
+        font-size: 14px;
+    }
+
+    .nfB.f-admin .tb td.c4 {
+        grid-column: 2;
+        grid-row: 2;
+        text-align: right;
+    }
+
+    .nfB.f-admin .kp b {
+        font-size: 32px;
+    }
+}
+// Every other admin page keeps its MUI controls, drawn the boards' way: headings, panels, fields above their label,
+// blue for the one action that saves, the save button at the bottom right.
+.dashboardDocument .content-primary > form,
+.dashboardDocument .content-primary > .MuiAlert-root {
+    max-width: 720px;
+}
+
+.dashboardDocument .content-primary .MuiTypography-h1 {
+    font-size: clamp(32px, 3.2vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+}
+
+.dashboardDocument .content-primary .MuiTypography-h2 {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+}
+
+.dashboardDocument .content-primary .MuiTypography-h3 {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+}
+
+.dashboardDocument .content-primary .MuiStack-root > .MuiTypography-h2:not(:first-child) {
+    margin-top: 34px;
+    padding-top: 26px;
+    border-top: 1px solid #2c2c2c;
+}
+
+.dashboardDocument .content-primary .sectionTitle {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.dashboardDocument .content-primary .MuiPaper-root:not(.MuiAlert-root) {
+    background-color: #1f1f1f;
+    background-image: none;
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.dashboardDocument .content-primary .MuiPaper-root .MuiPaper-root:not(.MuiAlert-root) {
+    background-color: #262626;
+}
+
+.dashboardDocument .MuiPopover-paper,
+.dashboardDocument .MuiMenu-paper {
+    background-color: #222;
+    background-image: none;
+    border-radius: 10px;
+    box-shadow: 0 18px 50px #000c;
+}
+
+.dashboardDocument .MuiDialog-paper {
+    background-color: #1f1f1f;
+    background-image: none;
+    border-radius: 10px;
+}
+
+.dashboardDocument .MuiDialogTitle-root {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+}
+
+.dashboardDocument .MuiAlert-root {
+    border-radius: 10px;
+}
+
+.dashboardDocument .MuiButton-root {
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0;
+    text-transform: none;
+    box-shadow: none;
+    min-height: 44px;
+    padding: 0 18px;
+}
+
+.dashboardDocument .MuiButton-root:hover {
+    box-shadow: none;
+}
+
+.dashboardDocument .MuiButton-root.MuiButton-sizeLarge {
+    min-height: 52px;
+    font-size: 17px;
+    padding: 0 24px;
+}
+
+.dashboardDocument .MuiButton-root.MuiButton-sizeSmall {
+    min-height: 36px;
+    font-size: 14px;
+    padding: 0 12px;
+}
+
+.dashboardDocument .MuiButton-root.MuiButton-containedPrimary {
+    background-color: #1f6bff;
+    color: #fff;
+}
+
+.dashboardDocument .MuiButton-root.MuiButton-containedPrimary:hover {
+    background-color: #155deb;
+}
+
+.dashboardDocument .MuiButton-root.MuiButton-outlined {
+    border: 0;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2px #5e5e5e;
+    color: #fff;
+}
+
+.dashboardDocument .MuiButton-root.MuiButton-outlined:hover {
+    background-color: #ffffff1f;
+}
+
+.dashboardDocument .MuiButton-root.MuiButton-textPrimary {
+    color: #fff;
+}
+
+.dashboardDocument .MuiButton-root.MuiButton-textPrimary:hover {
+    background-color: #ffffff1f;
+}
+
+.dashboardDocument .MuiButton-root.Mui-disabled {
+    opacity: 0.42;
+}
+
+.dashboardDocument .content-primary form .MuiStack-root > button[type=submit]:last-child {
+    align-self: flex-end;
+    position: sticky;
+    bottom: 20px;
+    z-index: 20;
+    padding: 0 34px;
+    box-shadow: 0 10px 30px #000c;
+}
+
+.dashboardDocument .MuiIconButton-root {
+    border-radius: 6px;
+}
+
+.dashboardDocument .MuiIconButton-root:hover {
+    background-color: #ffffff1f;
+}
+
+.dashboardDocument :focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.dashboardDocument .MuiFormControl-root > .MuiInputLabel-root {
+    position: static;
+    transform: none;
+    max-width: none;
+    white-space: normal;
+    overflow: visible;
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: #fff;
+    pointer-events: auto;
+}
+
+.dashboardDocument .MuiFormControl-root > .MuiInputLabel-root.Mui-focused,
+.dashboardDocument .MuiFormControl-root > .MuiInputLabel-root.Mui-disabled {
+    color: #fff;
+}
+
+.dashboardDocument .MuiFormControl-root > .MuiInputLabel-root.Mui-error {
+    color: #ff7a7f;
+}
+
+.dashboardDocument .MuiFormControl-root > .MuiInputLabel-root ~ .MuiInputBase-root {
+    margin-top: 0;
+}
+
+.dashboardDocument .MuiFilledInput-root,
+.dashboardDocument .MuiFilledInput-root:hover,
+.dashboardDocument .MuiFilledInput-root.Mui-focused,
+.dashboardDocument .MuiFilledInput-root.Mui-disabled {
+    background-color: #262626;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.dashboardDocument .MuiFilledInput-root:hover:not(.Mui-disabled) {
+    background-color: #303030;
+}
+
+.dashboardDocument .MuiFilledInput-root::before,
+.dashboardDocument .MuiFilledInput-root::after {
+    display: none;
+}
+
+.dashboardDocument .MuiFilledInput-root.Mui-focused {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.dashboardDocument .MuiFilledInput-root.Mui-error {
+    box-shadow: inset 0 0 0 2px #ff7a7f;
+}
+
+.dashboardDocument .MuiFilledInput-root .MuiFilledInput-input {
+    padding: 13px 16px;
+}
+
+.dashboardDocument .MuiFilledInput-root .MuiSelect-select.MuiFilledInput-input {
+    padding-right: 40px;
+}
+
+.dashboardDocument .MuiFilledInput-root.MuiInputBase-multiline {
+    padding: 13px 16px;
+}
+
+.dashboardDocument .MuiFilledInput-root.MuiInputBase-multiline .MuiFilledInput-input {
+    padding: 0;
+}
+
+.dashboardDocument .MuiFilledInput-root.MuiInputBase-adornedStart {
+    padding-left: 12px;
+}
+
+.dashboardDocument .MuiFilledInput-root.MuiInputBase-adornedStart .MuiFilledInput-input {
+    padding-left: 6px;
+}
+
+.dashboardDocument .MuiFilledInput-root .MuiInputAdornment-root {
+    margin-top: 0;
+}
+
+.dashboardDocument .MuiOutlinedInput-root {
+    background-color: #262626;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.dashboardDocument .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline {
+    border: 0;
+}
+
+.dashboardDocument .MuiOutlinedInput-root.Mui-focused {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.dashboardDocument .MuiFormHelperText-root {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #b5b5b5;
+}
+
+.dashboardDocument .MuiFormHelperText-root.Mui-error {
+    color: #ff7a7f;
+}
+
+.dashboardDocument .MuiFormControlLabel-label {
+    font-weight: 700;
+}
+
+.dashboardDocument .MuiCheckbox-root {
+    color: #b5b5b5;
+}
+
+.dashboardDocument .MuiCheckbox-root.Mui-checked {
+    color: #1f6bff;
+}
+
+.dashboardDocument .MuiTab-root {
+    text-transform: none;
+    font-weight: 700;
+    font-size: 15px;
+    min-height: 48px;
+    color: #cfcfcf;
+}
+
+.dashboardDocument .MuiTab-root.Mui-selected {
+    color: #fff;
+}
+
+.dashboardDocument .MuiTabs-indicator {
+    background-color: #1f6bff;
+    height: 3px;
+}
+
+.dashboardDocument .MuiChip-root {
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 13px;
+    height: auto;
+    padding: 5px 0;
+    background-color: #2e2e2e;
+    color: #d6d6d6;
+}
+
+.dashboardDocument .MuiChip-root .MuiChip-label {
+    padding: 0 8px;
+}
+
+.dashboardDocument .MuiChip-root.MuiChip-colorPrimary,
+.dashboardDocument .MuiChip-root.MuiChip-colorInfo {
+    background-color: #1f3a6e;
+    color: #cfe0ff;
+}
+
+.dashboardDocument .MuiChip-root.MuiChip-colorWarning {
+    background-color: #47360f;
+    color: #ffd98a;
+}
+
+.dashboardDocument .MuiChip-root.MuiChip-colorSuccess {
+    background-color: #173b26;
+    color: #aeebc4;
+}
+
+.dashboardDocument .MuiChip-root.MuiChip-colorError {
+    background-color: #4a1f22;
+    color: #ffb3b6;
+}
+
+.dashboardDocument .content-primary .MuiTableCell-head {
+    font-size: 14px;
+    font-weight: 600;
+    color: #b5b5b5;
+    border-bottom: 1px solid #5e5e69;
+    background-color: #1f1f1f;
+}
+
+.dashboardDocument .content-primary .MuiTableCell-body {
+    border-bottom: 1px solid #333;
+    font-size: 15px;
+}
+
+.dashboardDocument .content-primary .MuiTableRow-root:last-child .MuiTableCell-body {
+    border-bottom: 0;
+}
+
+.dashboardDocument .content-primary .MuiTableContainer-root,
+.dashboardDocument .content-primary .MuiTable-root,
+.dashboardDocument .content-primary .MuiToolbar-root {
+    background-color: transparent;
+}
+
+.dashboardDocument .MuiListSubheader-root {
+    background-color: transparent;
+    font-size: 13px;
+    font-weight: 700;
+    color: #999;
+    line-height: 2.4;
+}
+
+.dashboardDocument .content-primary .MuiListItemButton-root {
+    border-radius: 6px;
+}
+
+.dashboardDocument .content-primary .MuiListItem-root + .MuiListItem-root {
+    border-top: 1px solid #2c2c2c;
+}
+
+.dashboardDocument .content-primary .MuiLinearProgress-root {
+    height: 10px;
+    border-radius: 2px;
+    background-color: #3a3a3a;
+}
+
+.dashboardDocument .content-primary .MuiLinearProgress-bar {
+    border-radius: 0;
+}
+// Legacy forms (add user, branding, parts of Live TV and transcoding).
+.dashboardDocument .content-primary .emby-input,
+.dashboardDocument .content-primary .emby-textarea,
+.dashboardDocument .content-primary .emby-select-withcolor {
+    background-color: #262626;
+    border: 0;
+    border-radius: 6px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.dashboardDocument .content-primary .inputLabel,
+.dashboardDocument .content-primary .selectLabel,
+.dashboardDocument .content-primary .textareaLabel {
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+}
+
+.dashboardDocument .content-primary .fieldDescription {
+    font-size: 14px;
+    color: #b5b5b5;
+}
+
+.dashboardDocument .content-primary .checkboxLabel {
+    font-weight: 700;
+}
+
+.dashboardDocument .content-primary .raised {
+    border-radius: 6px;
+    font-weight: 700;
+    background-color: #ffffff2e;
+    color: #fff;
+    box-shadow: none;
+}
+
+.dashboardDocument .content-primary .raised.button-submit {
+    background-color: #1f6bff;
+    color: #fff;
+}
+
+.dashboardDocument .content-primary .raised.button-submit:hover {
+    background-color: #155deb;
+}
+
+.dashboardDocument .content-primary .paperList {
+    background-color: #1f1f1f;
+    border-radius: 10px;
+}
